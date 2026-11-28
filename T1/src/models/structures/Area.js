@@ -1,28 +1,32 @@
 import * as THREE from "three"
 import { Model } from "../Model.js";
+import { materials } from "../material.configs.js";
 
 export class Area extends Model {
     constructor(x, y, z, material, width, height, depth) {
         super(x, y, z, material);
 
-        const e_x_coordinate = (4 * width) / 2;
-        const e_z_coordinate = (4 * depth) / 2;
+        const area_geometry = this.createShape((4 * width) / 2, (4 * depth) / 2, (3 * width) / 2, (3 * depth) / 2, height/2)
+        const area = new THREE.Mesh(area_geometry, this.material);
 
-        const i_x_coordinate = (3 * width) / 2;
-        const i_z_coordinate = (3 * depth) / 2;
+        const road_geometry = this.createShape((3.3 * width) / 2, (3.3 * depth) / 2, (3.2 * width) / 2, (3.2 * depth) / 2, (height/2)+0.04)
+        const road = new THREE.Mesh(road_geometry, materials.bricks)
 
-        // Forma externa
+        area.add(road)
+
+        this.object.add(area);
+    }
+
+    createShape(e_x_coordinate, e_z_coordinate, i_x_coordinate, i_z_coordinate, height) {
+
         const shape = new THREE.Shape();
-
         shape.moveTo(-e_x_coordinate, -e_z_coordinate);
         shape.lineTo(e_x_coordinate, -e_z_coordinate);
         shape.lineTo(e_x_coordinate, e_z_coordinate);
         shape.lineTo(-e_x_coordinate, e_z_coordinate);
         shape.lineTo(-e_x_coordinate, -e_z_coordinate);
 
-        // Furo interno
         const hole = new THREE.Path();
-
         hole.moveTo(-i_x_coordinate, -i_z_coordinate);
         hole.lineTo(i_x_coordinate, -i_z_coordinate);
         hole.lineTo(i_x_coordinate, i_z_coordinate);
@@ -31,14 +35,11 @@ export class Area extends Model {
 
         shape.holes.push(hole);
 
-        // Geometria
         const geometry = new THREE.ExtrudeGeometry(shape, {
             depth: height,
             bevelEnabled: false
         });
 
-        const mesh = new THREE.Mesh(geometry, this.material);
-
-        this.object.add(mesh);
+        return geometry
     }
 }
