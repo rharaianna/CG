@@ -47,13 +47,12 @@ export class Bridge extends Model {
 
         const geometria = new THREE.ExtrudeGeometry(forma, { depth: this.height / 3, bevelEnabled: false });
 
-        const funil = new THREE.Mesh(geometria, materials.bricks);
-        funil.rotateX(-Math.PI / 2)
-        funil.translateY(walkway_depth / 2)
-        funil.translateZ(0.0002 - this.height / 6)
+        const trapesio = new THREE.Mesh(geometria, materials.bricks);
+        trapesio.rotateX(-Math.PI / 2)
+        trapesio.translateY(walkway_depth / 2)
+        trapesio.translateZ(0.0002 - this.height / 6)
 
-        walkway.add(funil);
-
+        walkway.add(trapesio);
 
         const arc_height = 7
         const arc_depth = (this.width / 3) - 0.02
