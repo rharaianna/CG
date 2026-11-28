@@ -60,7 +60,8 @@ export class Game {
             ghost: this.objects.loadGhost(),  
             tree: this.objects.loadTree(),
             crossbow: this.objects.loadCrossbow(),
-            arrow: this.objects.loadArrow()
+            arrow: this.objects.loadArrow(),
+            appletree: this.objects.loadAppleTree()
         }
 
         this.gun = new Gun(this.playerCamera, this.models.crossbow, this.models.arrow); 

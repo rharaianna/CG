@@ -7,6 +7,8 @@ const SHY_GHOST_PATH = new URL("../assets/shy_ghost.fbx", import.meta.url).href
 const EVIL_TREE_PATH = new URL("../assets/evil_tree.fbx", import.meta.url).href
 const CROSSBOW_PATH = new URL("../assets/crossbow.obj", import.meta.url).href
 const ARROW_PATH = new URL("../assets/arrow.obj", import.meta.url).href
+const APPLE_TREE_PATH = new URL("../assets/apple_tree.fbx", import.meta.url).href
+const AUTUMN_TREE_PATH = new URL("../assets/autumn_tree.fbx", import.meta.url).href
 
 export class Objects3D {
     constructor(scene) {
@@ -73,5 +75,13 @@ export class Objects3D {
 
     loadArrow() {
         return this.loadOBJ(ARROW_PATH, materials.arrow, 1, false)
+    }
+
+    loadAppleTree() {
+        return this.loadFBX(APPLE_TREE_PATH, materials.tree, 5, false)
+    }
+
+    loadAutumnTree() {
+        return this.loadFBX(AUTUMN_TREE_PATH, materials.tree, 5, false)
     }
 }
