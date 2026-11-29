@@ -13,7 +13,7 @@ const SHIELD_PATH = new URL("../assets/equipments/shield.fbx", import.meta.url).
 // bullets
 const ARROW_PATH = new URL("../assets/bullets/arrow.obj", import.meta.url).href
 const GREY_STONE_PATH = new URL("../assets/bullets/grey_stone.fbx", import.meta.url).href
-const BARE_BRANCH_PATH = new URL("../assets/bullets/bare_branch", import.meta.url).href
+const BARE_BRANCH_PATH = new URL("../assets/bullets/bare_branch.fbx", import.meta.url).href
 
 // trees
 const APPLE_TREE_PATH = new URL("../assets/trees/apple_tree.fbx", import.meta.url).href
