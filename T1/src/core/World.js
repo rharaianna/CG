@@ -43,11 +43,6 @@ export class World {
         this.area.object.rotateX(-Math.PI / 2);
 
         this.castle = new Castle(scene, 0, this.FLOOR_Y, 0, null, this.CASTLE_WIDTH, this.CASTLE_DEPTH, this.SCALE)
-
-
-        console.log("flooh: " + this.floor.y)
-        console.log("areah: " + this.floor.y)
-        console.log("flooh: " + this.castle.y)
         
         this.house1 = new House(
             scene, 
