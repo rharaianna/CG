@@ -1,8 +1,6 @@
-import { retroreflectivity } from "three/src/nodes/core/PropertyNode.js";
 import { FBXLoader } from "../../../build/jsm/loaders/FBXLoader.js"
 import { OBJLoader } from "../../../build/jsm/loaders/OBJLoader.js"
 import { materials } from "./material.configs.js"
-import * as THREE from "three";
 
 // enemies
 const SHY_GHOST_PATH = new URL("../assets/enemies/shy_ghost.fbx", import.meta.url).href
