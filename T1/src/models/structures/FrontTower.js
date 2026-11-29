@@ -6,7 +6,7 @@ import { applyHolesToWall } from "../../utils/CSGModifiers.js";
 const evaluator = new Evaluator();
 
 export class FrontTower extends Model {
-    constructor(x, y, z, material, width, height, depth, brickHeight, doorConfig) {
+    constructor(x, y, z, material, width, height, depth, brickHeight, doorConfig, merlonMaterial = material) {
         super(x, y, z, material)
 
         //const geometry = new THREE.BoxGeometry(width, height, depth)
@@ -101,7 +101,7 @@ export class FrontTower extends Model {
 
                     const merlon = new THREE.Mesh(
                         merlonGeometry,
-                        material
+                        merlonMaterial
                     );
 
                     merlon.position.set(
@@ -129,7 +129,7 @@ export class FrontTower extends Model {
 
                     const merlon = new THREE.Mesh(
                         merlonGeometry,
-                        material
+                        merlonMaterial
                     );
 
                     merlon.position.set(

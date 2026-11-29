@@ -24,7 +24,7 @@ import { Pedestal } from "../structures/Pedestal.js";
 
 export class Castle extends Model {
     constructor(scene, x, y, z, material, WIDTH, DEPTH, SCALE) {
-        super(x, y, z, materials.bricks);
+        super(x, y, z, materials.castleWall);
         this.doors = [];
         this.stairs = [];
         this.towers = [];
@@ -158,20 +158,20 @@ export class Castle extends Model {
             colunas: 8,
             altura: wdCfg.height,
             largura: wdCfg.width,
-            material: materials.bricks
+            material: materials.castleWall
         };
         
         // Paredes principais
-        const wall1 = new CastleWall(0, wallY, wallZ, this.material, scaledWidth -tCfg.radius, wCfg.height, wCfg.depth, tCfg.radius, doorWallConfig);
-        const wall2 = new CastleWall(0, wallY, -wallZ, this.material, scaledWidth -tCfg.radius, wCfg.height, wCfg.depth, tCfg.radius, null);
+        const wall1 = new CastleWall(0, wallY, wallZ, this.material, scaledWidth -tCfg.radius, wCfg.height, wCfg.depth, tCfg.radius, doorWallConfig, materials.castleMerlons);
+        const wall2 = new CastleWall(0, wallY, -wallZ, this.material, scaledWidth -tCfg.radius, wCfg.height, wCfg.depth, tCfg.radius, null, materials.castleMerlons);
     
         // paredes posicionadas no X, paralelas ao Z (azul)
         // comprimento delas é a profundidade do terreno e rotacionadas
         // largura delas é a mesma profundidade do terreno e são rotacionadas
-        const wall3 = new CastleWall(wallX, wallY, 0, this.material, scaledDepth -tCfg.radius , wCfg.height, wCfg.depth, tCfg.radius, doorWallConfig);
+        const wall3 = new CastleWall(wallX, wallY, 0, this.material, scaledDepth -tCfg.radius , wCfg.height, wCfg.depth, tCfg.radius, doorWallConfig, materials.castleMerlons);
         
         // lado da parede com detalhes
-        const wall4 = new CastleWall(-wallX, wallY, -scaledDepth / 4 + tCfg.radius/2 , this.material, scaledDepth / 2 - mtCfg.width / 2, wCfg.height, wCfg.depth, tCfg.innerRadius, null);
+        const wall4 = new CastleWall(-wallX, wallY, -scaledDepth / 4 + tCfg.radius/2 , this.material, scaledDepth / 2 - mtCfg.width / 2, wCfg.height, wCfg.depth, tCfg.innerRadius, null, materials.castleMerlons);
         // empurro ela pro local correto 
         wall4.object.translateZ(-mtCfg.width / 4);
         
@@ -203,7 +203,7 @@ export class Castle extends Model {
             },
             larguraJanela: wdCfg.width,
             alturaJanela: wdCfg.height,
-            material: materials.bricks
+            material: materials.castleTower
         };
 
         const portaoBaseY = windowsTowerConfig.portao.y - windowsTowerConfig.portao.altura / 2;
@@ -219,6 +219,8 @@ export class Castle extends Model {
             innerRadius: tCfg.innerRadius,
             radialSegments: tCfg.radialSegments,
             bricks: tCfg.bricks,
+            material: materials.castleTower,
+            merlonMaterial: materials.castleMerlons,
             windowsConfig: windowsTowerConfig,
             pocketDepth,
             ceilY: CEIL_Y,
@@ -226,9 +228,9 @@ export class Castle extends Model {
         });
         
         // Torres intermediárias
-        const midTower2 = new MidTower(0, midTowerY, -midTowerZ, this.material, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks);
-        const midTower3 = new MidTower(midTowerX, midTowerY, 0, this.material, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig);
-        const midTower4 = new MidTower(-midTowerX, midTowerY, 0, this.material, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig);
+        const midTower2 = new MidTower(0, midTowerY, -midTowerZ, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, undefined, materials.castleMerlons);
+        const midTower3 = new MidTower(midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons);
+        const midTower4 = new MidTower(-midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons);
         
         //correções
         const desvio = mtCfg.depth / 2 - wCfg.depth / 2;
@@ -246,7 +248,7 @@ export class Castle extends Model {
         const FRONTTOWER_Y = ftCfg.height / 2;
         const FRONTTOWER_Z = wallZ;
 
-        const frontTower = new FrontTower(0, FRONTTOWER_Y, FRONTTOWER_Z, this.material, ftCfg.width, ftCfg.height, ftCfg.depth, ftCfg.bricks, doorWallConfig);
+        const frontTower = new FrontTower(0, FRONTTOWER_Y, FRONTTOWER_Z, materials.castleTower, ftCfg.width, ftCfg.height, ftCfg.depth, ftCfg.bricks, doorWallConfig, materials.castleMerlons);
         this.add(frontTower);
 
         // Portal
@@ -435,7 +437,8 @@ export class Castle extends Model {
             x, y, z,                // posição absoluta de cada torre (módulo, simétrico em X e Z)
             height, radius, innerRadius, radialSegments, bricks,
             windowsConfig, pocketDepth, ceilY, ceilHeight,
-            material = this.material,
+            material = materials.castleTower,
+            merlonMaterial = materials.castleMerlons,
         } = config;
 
         // Cada canto: sinal em X, sinal em Z e rotação em Y (graus)
@@ -454,7 +457,8 @@ export class Castle extends Model {
                 windowsConfig,
                 pocketDepth,
                 ceilY,
-                ceilHeight
+                ceilHeight,
+                merlonMaterial
             );
 
             if (rotY !== 0) {
