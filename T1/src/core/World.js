@@ -6,6 +6,7 @@ import { materials } from '../models/material.configs.js';
 import { Floor } from '../models/structures/Floor.js';
 import { config as houseConfig } from '../models/buildings/house.config.js';
 import { Area } from '../models/structures/Area.js';
+import { Forest } from '../models/structures/Forest.js';
 
 export class World {
     constructor(scene) {
@@ -43,6 +44,8 @@ export class World {
         this.area.object.rotateX(-Math.PI / 2);
 
         this.castle = new Castle(scene, 0, this.FLOOR_Y, 0, null, this.CASTLE_WIDTH, this.CASTLE_DEPTH, this.SCALE)
+
+        this.forest = new Forest(this.FLOOR_Y + 0.01, this.AREA_WIDTH, this.AREA_DEPTH)
         
         this.house1 = new House(
             scene, 
@@ -66,6 +69,8 @@ export class World {
         this.collisionEnabledGroup.add(this.house2.object)
         this.collisionEnabledGroup.add(this.floor.object)
         this.collisionEnabledGroup.add(this.area.object)
+        this.collisionEnabledGroup.add(this.forest.colliders)
+        this.collisionDisabledGroup.add(this.forest.trees)
 
         // grupo que so tem a vista mas não tem colisão
         this.collisionDisabledGroup.add(this.castle.collisionDisabledGroup)

@@ -213,6 +213,9 @@ export class Game {
             if(!this.ready){
                 if(!this.checkModelsLoading()) return 
 
+                this.world.forest.plant(this.models)
+                configureShadows(this.world.forest.trees)
+                
                 this.ready = true 
             }
             this.render()
