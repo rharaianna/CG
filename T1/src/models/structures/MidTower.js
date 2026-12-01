@@ -3,6 +3,7 @@ import { Model } from "../Model.js"
 import { Evaluator, Brush, SUBTRACTION } from 'three-bvh-csg';
 import { applyHolesToTower } from "../../utils/CSGModifiers.js";
 import { applyHolesToWall } from "../../utils/CSGModifiers.js";
+import { createStoneMaterial } from "../material.configs.js";
 
 const evaluator = new Evaluator();
 
@@ -11,7 +12,8 @@ export class MidTower extends Model {
         super(x, y, z, material)
 
         const geometry = new THREE.BoxGeometry(width, height, depth)
-        let mesh = new THREE.Mesh(geometry, this.material)
+        const towerMaterial = createStoneMaterial(width / 6, height / 6)
+        let mesh = new THREE.Mesh(geometry, towerMaterial)
 
         const radius = 1;
         const brickWidth = 0.3 * radius

@@ -3,10 +3,13 @@ import * as THREE from 'three';
 const loader = new THREE.TextureLoader();
 
 function loadTiledTexture(path, repeatX = 2, repeatY = 2, isColor = false) {
-    const texture = loader.load(path);
+    const textureUrl = new URL(path, import.meta.url).href;
+    const texture = loader.load(textureUrl);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     texture.repeat.set(repeatX, repeatY);
+    texture.anisotropy = 8;
+    texture.generateMipmaps = true;
 
     if (isColor) {
         texture.colorSpace = THREE.SRGBColorSpace;
@@ -16,7 +19,7 @@ function loadTiledTexture(path, repeatX = 2, repeatY = 2, isColor = false) {
 }
 
 
-function createStoneMaterial(repeatX, repeatY) {
+export function createStoneMaterial(repeatX, repeatY) {
     const map = sandstoneColor.clone();
     const roughnessMap = sandstoneRoughness.clone();
     const bumpMap = sandstoneHeight.clone();
@@ -25,31 +28,33 @@ function createStoneMaterial(repeatX, repeatY) {
         texture.wrapS = THREE.RepeatWrapping;
         texture.wrapT = THREE.RepeatWrapping;
         texture.repeat.set(repeatX, repeatY);
+        texture.anisotropy = 8;
+        texture.generateMipmaps = true;
     }
 
     return new THREE.MeshStandardMaterial({
         map,
         roughnessMap,
         bumpMap,
-        bumpScale: 0.04,
-        roughness: 1,
+        bumpScale: 0.024,
+        roughness: 0.85,
     });
 }
 
 const sandstoneColor = loadTiledTexture(
-    './assets/texture/large_sandstone_blocks_01_diff_1k.jpg',
-    3, 2,
+    '../../assets/texture/large_sandstone_blocks_01_diff_1k.jpg',
+    1, 1,
     true
 );
 
 const sandstoneRoughness = loadTiledTexture(
-    './assets/texture/large_sandstone_blocks_01_rough_1k.jpg',
-    3, 2
+    '../../assets/texture/large_sandstone_blocks_01_rough_1k.jpg',
+    1, 1
 );
 
 const sandstoneHeight = loadTiledTexture(
-    './assets/texture/large_sandstone_blocks_01_disp_1k.png',
-    3, 2
+    '../../assets/texture/large_sandstone_blocks_01_disp_1k.png',
+    1, 1
 );
 
 export const materials = {
@@ -58,8 +63,8 @@ export const materials = {
 
     }),
 
-    castleWall: createStoneMaterial(8, 6),
-    castleTower: createStoneMaterial(10, 10),
+    castleWall: createStoneMaterial(1, 1),
+    castleTower: createStoneMaterial(1, 1),
     castleMerlons: createStoneMaterial(1, 1),
 
 

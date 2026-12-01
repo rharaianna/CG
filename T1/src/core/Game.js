@@ -32,6 +32,8 @@ export class Game {
         
         this.ready = false
         this.renderer = initRenderer('rgba(0, 0, 0, 0.69)', THREE.PCFShadowMap);
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.08;
         this.state = new State();
         this.lighting()
 
