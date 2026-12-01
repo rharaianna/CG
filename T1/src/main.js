@@ -6,12 +6,22 @@ import {
 import { Game } from './core/Game.js';
 import { GAME_STATES } from "./core/State.js";
 
-// listeners
-document.body.addEventListener('click', function (event) {
-  game.shoot()
+// Game
+const game = new Game();
+
+// Disparo
+document.addEventListener('mousedown', (event) => {
+  if (game.state.current !== GAME_STATES.PLAYING) return;
+  if (!game.pointerControlsOn) return;
+
+  // Botão esquerdo ou direito
+  if (event.button === 0 || event.button === 2) {
+    game.shoot(game.playerCamera);
+  }
 });
 
-document.body.addEventListener('keydown', function (event) {
+// Teclas
+document.body.addEventListener('keydown', (event) => {
   const key = event.key.toLowerCase();
 
   if (key === 'c') {
@@ -27,34 +37,19 @@ document.body.addEventListener('keydown', function (event) {
   }
 });
 
-// disparo
-document.addEventListener('mousedown', (evento) => {
-
-  if (!game.state.current != GAME_STATES.PLAYING) return;
-
-  if (game.pointerControlsOn) {
-    // 0->botao esquerdo e 2->boato direito
-    if (evento.button === 0 || evento.button === 2) {
-      game.shoot(game.playerCamera);
-    }
-  }
+// Previne menu de contexto
+document.addEventListener('contextmenu', (event) => {
+  event.preventDefault();
 });
 
-// previne menu de contexto ao apertar botao direito
-document.addEventListener('contextmenu', (evento) => {
-  evento.preventDefault();
+// Redimensionamento
+window.addEventListener('resize', () => {
+  onWindowResize(game.getActiveCamera(), game.renderer);
 });
 
-window.addEventListener('resize', function () { 
-  onWindowResize(game.getActiveCamera(), game.renderer) 
-}, false);
- 
-// game
-const game = new Game()
-//game.startGame()
+// Tooltip
+const information = new InfoBox();
 
-// tooltip na tela
-let information = new InfoBox();
 information.add("Trabalho versão 2.0");
 information.addParagraph();
 information.add("- Use o mouse para visualizar");

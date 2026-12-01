@@ -33,6 +33,17 @@ export const SCREENS = {
                 event: EVENTS.RESTART_GAME
             }
         ]
+    },
+
+    LOADING: {
+        title: "CARREGANDO...",
+        message: "Aguarde enquantos carregamos os modelos.",
+        actions: [
+            {
+                label: "AVALIAR",
+                event: "EVENTS.RESTART_GAME"
+            }
+        ]
     }
 
 };

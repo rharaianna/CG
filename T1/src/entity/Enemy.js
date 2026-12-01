@@ -370,20 +370,21 @@ export class Enemy extends Entity {
     }
 
     attachModel() {
-        if (this.ghost || !this.model || !this.model.loaded) return
+        if (this.ghost || !this.model) return;
 
-        this.ghost = SkeletonUtils.clone(this.model.object)
+        this.ghost = SkeletonUtils.clone(this.model);
 
-        const box = new THREE.Box3().setFromObject(this.ghost)
-        const size = new THREE.Vector3()
-        box.getSize(size)
-        const fator = this.enemyDimensions.height / size.y
-        this.ghost.scale.multiplyScalar(fator)
+        const box = new THREE.Box3().setFromObject(this.ghost);
+        const size = new THREE.Vector3();
+        box.getSize(size);
 
-        box.setFromObject(this.ghost)
-        this.ghost.position.y = -this.enemyDimensions.height / 2 - box.min.y
+        const fator = this.enemyDimensions.height / size.y;
+        this.ghost.scale.multiplyScalar(fator);
 
-        this.body.add(this.ghost)
+        box.setFromObject(this.ghost);
+        this.ghost.position.y = -this.enemyDimensions.height / 2 - box.min.y;
+
+        this.body.add(this.ghost);
     }
 
 

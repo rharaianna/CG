@@ -86,27 +86,32 @@ export class Bullet extends Entity {
     } */
 
     attachModel() {
-        if (!this.model || !this.model.loaded) return 
+        if (!this.model) return;
 
-        const arrow = this.model.object.clone()
+        const arrow = this.model.clone();
 
-        // ajusta o maior lado para tamanho da arrow
-        const box = new THREE.Box3().setFromObject(arrow)
-        const size = box.getSize(new THREE.Vector3())
-        arrow.scale.multiplyScalar(ARROW_LENGTH / Math.max(size.x, size.y, size.z))
+        // Ajusta o maior lado para o tamanho da flecha
+        const box = new THREE.Box3().setFromObject(arrow);
+        const size = box.getSize(new THREE.Vector3());
 
-        // centraliza na origem
-        box.setFromObject(arrow)
-        arrow.position.sub(box.getCenter(new THREE.Vector3()))
+        arrow.scale.multiplyScalar(
+            ARROW_LENGTH / Math.max(size.x, size.y, size.z)
+        );
 
-        // alinha o comprimento da flecha com o eixo +Z
-        this.pivot = new THREE.Group()
-        this.pivot.add(arrow)
+        // Centraliza na origem
+        const updatedBox = new THREE.Box3().setFromObject(arrow);
+        arrow.position.sub(updatedBox.getCenter(new THREE.Vector3()));
 
-        //alinha ponta pra frente
-        this.pivot.rotateY(THREE.MathUtils.degToRad(53))
+        // Alinha o comprimento da flecha
+        this.pivot = new THREE.Group();
+        this.pivot.add(arrow);
 
-        this.mesh.add(this.pivot)
-        this.mesh.material = hiddenMaterial
+        // Mantém a orientação original que você já ajustou
+        this.pivot.rotateY(THREE.MathUtils.degToRad(53));
+
+        this.mesh.add(this.pivot);
+
+        // Esconde a esfera utilizada como suporte
+        this.mesh.material = hiddenMaterial;
     }
 }

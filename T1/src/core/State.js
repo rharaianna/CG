@@ -15,8 +15,8 @@ export class State {
         this.ui = ui;
         this.isDay = true;
 
-        // começa na tela inicial
-        this.ui.show(SCREENS.START)
+        // começa na tela de carregamento
+        this.ui.show(SCREENS.LOADING)
     }
 
     // troca o estado do jogo e reflete na interface

@@ -67,10 +67,10 @@ export class Game {
             arrow: this.objects.loadArrow()
         }
 
-        this.gun = new Gun(this.playerCamera, this.models.crossbow, this.models.arrow); 
+        //this.gun = new Gun(this.playerCamera, this.models.crossbow, this.models.arrow); 
         this.scene.add(this.playerCamera)
 
-        configureShadows(this.gun.object);
+        //configureShadows(this.gun.object);
         //this.playerCamera.add(this.gun.object);
 
         this.crosshair = document.getElementById('crosshair');
@@ -83,14 +83,7 @@ export class Game {
             this.playerCamera, this.renderer.domElement
         )
 
-        this.enemy1 = this.createEnemy(this.world.castle.frontalTowerMovementArea, enemiesConfig.FLYING_SECOND)
-        this.enemy2 = this.createEnemy(this.world.castle.secondFloorMovementArea, enemiesConfig.WALKING_SECOND)
-        this.enemy3 = this.createEnemy(this.world.castle.towerMovementArea, enemiesConfig.FLYING_FIRST)
-        this.enemy4 = this.createEnemy(this.world.castle.internalBuildingMovementArea, enemiesConfig.WALKING_FIRST)
-
-        this.enemies = [this.enemy1, this.enemy2, this.enemy3, this.enemy4]
-        this.updateEnemiesDayState()
-        //this.enemies = [this.enemy2]
+        //this.createEnemies()
 
         this.canShoot = true;
         this.timerToShoot = 0
@@ -122,12 +115,77 @@ export class Game {
 
         document.body.appendChild(this.labelRenderer.domElement);
 
+        this.checkIsReady()
+    }
+
+    createEnemies() {
+
+        this.enemy1 = this.createEnemy(
+            this.world.castle.frontalTowerMovementArea,
+            enemiesConfig.FLYING_SECOND
+        );
+
+        this.enemy2 = this.createEnemy(
+            this.world.castle.secondFloorMovementArea,
+            enemiesConfig.WALKING_SECOND
+        );
+
+        this.enemy3 = this.createEnemy(
+            this.world.castle.towerMovementArea,
+            enemiesConfig.FLYING_FIRST
+        );
+
+        this.enemy4 = this.createEnemy(
+            this.world.castle.internalBuildingMovementArea,
+            enemiesConfig.WALKING_FIRST
+        );
+
+        this.enemies = [
+            this.enemy1,
+            this.enemy2,
+            this.enemy3,
+            this.enemy4
+        ];
+
+        this.updateEnemiesDayState();
+    }
+
+    async checkIsReady() {
+
+        try {
+            const [ghost, tree, crossbow, arrow] = await Promise.all(Object.values(this.models));
+
+            this.models = { ghost, tree, crossbow, arrow };
+
+            this.gun = new Gun(
+                this.playerCamera,
+                this.models.crossbow,
+                this.models.arrow
+            );
+
+            this.playerCamera.add(this.gun.object);
+
+            configureShadows(this.gun.object);
+
+            this.createEnemies();
+
+            this.ready = true;
+
+            this.state.change(GAME_STATES.START);
+
+        } catch (error) {
+            console.error("Erro ao inicializar modelos:", error);
+        }
+    }
+
+    startGame() {
+        this.renderer.setAnimationLoop(() => {
+            this.render()
+        })
     }
 
     // estados pro jogo
     start() {
-
-        console.log("vai começar");
         this.startGame()
         this.state.change(GAME_STATES.PLAYING);
         
@@ -226,17 +284,6 @@ export class Game {
     updateEnemiesDayState() {
         const enemiesEnabled = !this.state.isDay
         this.enemies.forEach(enemy => enemy.setEnabled(enemiesEnabled))
-    }
-
-    startGame(){
-        this.renderer.setAnimationLoop(() => {
-            if(!this.ready){
-                if(!this.checkModelsLoading()) return 
-
-                this.ready = true 
-            }
-            this.render()
-        })
     }
 
     togglePlayerControl() {
@@ -635,6 +682,8 @@ export class Game {
                 this.restart();
                 break;
 
+            default:
+                alert("Evento desconhecido disparado!")
         }
     }
 
@@ -666,8 +715,12 @@ export class Game {
         this.updateKeys();
     }
 
-    checkModelsLoading() {
-        return Object.values(this.models).every(model => model.loaded)
+    async checkModelsLoading() {
+        await Promise.all([
+            this.loadPlayer(),
+            this.loadEnemies(),
+            this.loadWorld()
+        ]);
     }
 
     createEnemy(area, config) {

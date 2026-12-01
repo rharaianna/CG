@@ -41,6 +41,8 @@ export class Gun {
 
     shoot(scene, camera, bullets, worldOctree) {
 
+        if (!this.restArrow) return;
+
         const raio = new THREE.Ray();
         const pontoAlvo = new THREE.Vector3();
         const camDir = new THREE.Vector3();
@@ -73,9 +75,9 @@ export class Gun {
     }
 
     attachModel() {
-        if (this.crossbow || !this.gunModel || !this.gunModel.loaded) return
+        if (this.crossbow || !this.gunModel ) return
 
-        const obj = this.gunModel.object
+        const obj = this.gunModel
 
         const TAMANHO = 0.2
         const box = new THREE.Box3().setFromObject(obj)
@@ -92,37 +94,33 @@ export class Gun {
 
         this.camera.add(this.crossbow)
 
-        this.object.material.visible = false
+        this.object.visible = false
     }
 
     attachRestArrow() {
-        if (this.restArrow || !this.crossbow) return
-        if (!this.bulletModel || !this.bulletModel.loaded) return
+        if (this.restArrow || !this.crossbow || !this.bulletModel) return;
 
-        const arrow = this.bulletModel.object.clone()
+        const arrow = this.bulletModel.clone();
 
-        const ARROW_LENGTH = 0.12
-        const box = new THREE.Box3().setFromObject(arrow)
-        const size = box.getSize(new THREE.Vector3())
-        arrow.scale.multiplyScalar(ARROW_LENGTH / Math.max(size.x, size.y, size.z))
+        const ARROW_LENGTH = 0.12;
+        const box = new THREE.Box3().setFromObject(arrow);
+        const size = box.getSize(new THREE.Vector3());
 
-        box.setFromObject(arrow)
-        arrow.position.sub(box.getCenter(new THREE.Vector3()))
+        arrow.scale.multiplyScalar(
+            ARROW_LENGTH / Math.max(size.x, size.y, size.z)
+        );
 
-        this.restArrow = new THREE.Group()
-        this.restArrow.add(arrow)
+        box.setFromObject(arrow);
+        arrow.position.sub(box.getCenter(new THREE.Vector3()));
 
-        //axes para ajuste de rotacao
-        // const axes = new THREE.AxesHelper(0.2) // tamanho dos eixos (em unidades locais)
-        // this.restArrow.add(axes)
-        // this.restArrowAxes = axes // guarda a referência, se quiser remover depois
+        this.restArrow = new THREE.Group();
+        this.restArrow.add(arrow);
 
-        this.restArrow.position.set(0, 0.02, 0)
-        this.restArrow.rotateY(THREE.MathUtils.degToRad(233))
-        // this.restArrow.rotateX(THREE.MathUtils.degToRad(-30)) //nao consegui ;-;
+        this.restArrow.position.set(0, 0.02, 0);
+        this.restArrow.rotateY(THREE.MathUtils.degToRad(233));
 
-        this.crossbow.add(this.restArrow)
-        this.restArrow.visible = true
+        this.crossbow.add(this.restArrow);
+        this.restArrow.visible = true;
     }
 
     setArrowVisible(visible) {
