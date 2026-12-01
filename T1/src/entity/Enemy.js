@@ -392,15 +392,15 @@ export class Enemy extends Entity {
 
         const origin = this.position;
 
-        // Posição do jogador
         const target = playerPosition.clone()
-
-        // Direção do disparo
         const direction = target.clone().sub(origin).normalize();
 
-        // Cria o projétil
+        // cria a bala
         const bullet = new Bullet(scene, origin, direction, this.bulletModel, "ENEMY")
         
+        // falso até o confirmar o modo do jogador
+        bullet.mesh.visible = false
+
         handleEvent({
             type: EVENTS.ENEMY_SHOOT,
             body: { bullet: bullet }

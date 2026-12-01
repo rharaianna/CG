@@ -35,6 +35,10 @@ document.body.addEventListener('keydown', (event) => {
   if (key === 'k') {
     game.collectAllKeys();
   }
+  
+  if (key === 'i') {
+    game.toggleInvincibleMode();
+  }
 });
 
 // Previne menu de contexto
@@ -58,6 +62,7 @@ information.add("- Use SHIFT para correr");
 information.add("- Aperte C para trocar de câmera");
 information.add("- Aperte K para coletar todas as chaves");
 information.add("- Aperte H para alternar entre dia/noite");
+information.add("- Aperte I para alternar o modo invencível");
 information.addParagraph();
 information.add("por Isadora, João Pedro & Rhara");
 information.show();

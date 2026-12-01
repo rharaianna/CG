@@ -640,6 +640,10 @@ export class Game {
     }
 
     playerTakeDamage() {
+
+        if(this.state.isInvincible)
+            return;
+
         const damage = 1;
 
         this.player.life -= damage;
@@ -700,11 +704,17 @@ export class Game {
 
     handleEnemyShoot(body) {
 
+        // nao faz sentido atirar nesse modo
+        if(this.state.isInvincible)
+            return
+
         console.log("Atirou");
 
         const { bullet } = body 
 
+        bullet.mesh.visible = true
         this.bullets.push(bullet)
+
     }
 
     collectAllKeys() {
@@ -731,4 +741,7 @@ export class Game {
         })
     }
 
+    toggleInvincibleMode() {
+        this.state.isInvincible = !this.state.isInvincible
+    }
 }
