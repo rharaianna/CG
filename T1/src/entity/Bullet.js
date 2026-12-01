@@ -15,11 +15,12 @@ const bulletMaterial = new THREE.MeshStandardMaterial({
 });
 
 export class Bullet extends Entity {
-    constructor(scene, posicaoInicial, direction, model) {
+    constructor(scene, posicaoInicial, direction, model, entityOrigin = "PLAYER") {
         super(scene)
 
         this.scene = scene
         this.model = model
+        this.entityOrigin = entityOrigin;
 
         this.mesh = new THREE.Mesh(bulletGeometry, bulletMaterial);
         this.mesh.position.copy(posicaoInicial);

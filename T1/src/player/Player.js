@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { PlayerController } from "./PlayerController.js";
 import { PlayerPhysics } from "./PlayerPhysics.js";
 
+const INITIAL_LIFE = 5
+
 export class Player {
 
   constructor(worldOctree, camera, inicialPosition) {
@@ -12,7 +14,7 @@ export class Player {
     this.physics = new PlayerPhysics(worldOctree, inicialPosition, this.playerHeight);
     this.isMoving = false
     this.speed = 1.8
-
+    this.life = INITIAL_LIFE
   }
 
   moveControls(deltaTime) {
@@ -68,6 +70,10 @@ export class Player {
   getIsPlayerMoving() {
     const velocity = this.physics.playerVelocity;
     return Math.abs(velocity.x) > 0.1 || Math.abs(velocity.z) > 0.1
+  }
+
+  restart() {
+    this.life = INITIAL_LIFE
   }
 }
 

@@ -5,6 +5,8 @@ import { Entity } from './Entity.js';
 import * as SkeletonUtils from "../../../build/jsm/utils/SkeletonUtils.js"
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { KEYS_CONFIG } from './key.config.js';
+import { Bullet } from './Bullet.js';
+import { EVENTS } from '../core/events.enum.js';
 
 export class Enemy extends Entity {
     constructor(scene, movementArea, config) {
@@ -18,7 +20,8 @@ export class Enemy extends Entity {
             behavior,
             speed,
             model,
-            minProximity
+            minProximity,
+            bulletModel,
         } = config
 
         this.config = config
@@ -28,6 +31,7 @@ export class Enemy extends Entity {
         this.enemyDimensions = dimensions
         this.speed = speed
         this.life = life
+        this.bulletModel = bulletModel
 
         // pega a chave e a cor correspondente
         this.key = key;
@@ -94,6 +98,8 @@ export class Enemy extends Entity {
         
         this.mesh.add(this.hudObject)
         this.scene.add(this.mesh)
+
+        this.timerToShoot = 0
     }
 
     updateHud(deltaTime) {
@@ -226,7 +232,7 @@ export class Enemy extends Entity {
     }
 
     // persegue e olha pro jogador até certo ponto
-    atack(deltaTime, playerPosition) {
+    atack(deltaTime, playerPosition, handleEvent) {
         
         // olha pro jogador
         const direction = new THREE.Vector3().subVectors(playerPosition, this.position).normalize()
@@ -252,6 +258,15 @@ export class Enemy extends Entity {
             );
             this.move(deltaTime)
         }
+
+        //tempo necessário para liberar o tiro
+        const TIME_NEEDED_TO_SHOOT = 1; 
+        
+        if(this.timerToShoot >= TIME_NEEDED_TO_SHOOT) {
+            this.shoot(this.scene, playerPosition, handleEvent)
+            this.timerToShoot = 0
+            console.log("Atirei");
+        } else this.timerToShoot += deltaTime
     }
 
     kill(deltaTime) {
@@ -308,7 +323,7 @@ export class Enemy extends Entity {
     }
 
     // recebe os ticks do jogo e coordena a logica
-    update(deltaTime, playerPosition, isPlayerMoving) {
+    update(deltaTime, playerPosition, isPlayerMoving, handleEvent) {
         if (!this.enabled) return
         
         // sempre roda, qualquer que seja o estado
@@ -333,7 +348,7 @@ export class Enemy extends Entity {
 
         switch (this.status) {
             case STATUS.ATTACK:
-                this.atack(deltaTime, playerPosition)
+                this.atack(deltaTime, playerPosition, handleEvent)
                 break
 
             case STATUS.STILL:
@@ -369,5 +384,25 @@ export class Enemy extends Entity {
         this.ghost.position.y = -this.enemyDimensions.height / 2 - box.min.y
 
         this.body.add(this.ghost)
+    }
+
+
+    shoot(scene, playerPosition, handleEvent) {
+
+        const origin = this.position;
+
+        // Posição do jogador
+        const target = playerPosition.clone()
+
+        // Direção do disparo
+        const direction = target.clone().sub(origin).normalize();
+
+        // Cria o projétil
+        const bullet = new Bullet(scene, origin, direction, this.bulletModel, "ENEMY")
+        
+        handleEvent({
+            type: EVENTS.ENEMY_SHOOT,
+            body: { bullet: bullet }
+        })
     }
 }

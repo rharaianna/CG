@@ -4,6 +4,7 @@ import {
 } from "../../libs/util/util.js";
 
 import { Game } from './core/Game.js';
+import { GAME_STATES } from "./core/State.js";
 
 // listeners
 document.body.addEventListener('click', function (event) {
@@ -28,6 +29,9 @@ document.body.addEventListener('keydown', function (event) {
 
 // disparo
 document.addEventListener('mousedown', (evento) => {
+
+  if (!game.state.current != GAME_STATES.PLAYING) return;
+
   if (game.pointerControlsOn) {
     // 0->botao esquerdo e 2->boato direito
     if (evento.button === 0 || evento.button === 2) {
@@ -47,7 +51,7 @@ window.addEventListener('resize', function () {
  
 // game
 const game = new Game()
-game.start()
+//game.startGame()
 
 // tooltip na tela
 let information = new InfoBox();

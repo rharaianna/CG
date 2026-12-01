@@ -12,12 +12,13 @@ import { initRenderer } from '../../../libs/util/util.js';
 import { configureShadows } from '../utils/ShadowUtils.js';
 import { Enemy } from '../entity/Enemy.js';
 import { enemiesConfig } from '../entity/enemy.config.js';
-import { State } from './State.js';
+import { GAME_STATES, State } from './State.js';
 import { Tooltip } from './Tooltip.js';
 import { Key } from '../entity/Key.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { EVENTS } from './events.enum.js';
 import { KEYS, KEYS_CONFIG } from '../entity/key.config.js';
+import { UI } from './UI.js';
 
 
 
@@ -32,7 +33,10 @@ export class Game {
         
         this.ready = false
         this.renderer = initRenderer('rgba(0, 0, 0, 0.69)', THREE.PCFShadowMap);
-        this.state = new State();
+        
+        this.ui = new UI((ev) => this.handleEvent(ev))
+        this.state = new State(this.ui);
+    
         this.lighting()
 
         this.clock = new THREE.Timer();
@@ -120,11 +124,34 @@ export class Game {
 
     }
 
-    createEnemy(area, config) {
-        return new Enemy(this.scene, area, {
-            ...config,
-            model: this.models[config.model],
-        })
+    // estados pro jogo
+    start() {
+
+        console.log("vai começar");
+        this.startGame()
+        this.state.change(GAME_STATES.PLAYING);
+        
+    }
+
+    player_killed() {
+        this.pointerControls.unlock();
+        this.state.change(GAME_STATES.DEAD);
+    }
+
+    pause() {
+        this.state.change(GAME_STATES.PAUSED);
+    }
+
+    resume() {
+        this.state.change(GAME_STATES.PLAYING);
+    }
+
+    restart() {
+        // Restaurar vida, posição, inimigos etc.
+
+        this.player.restart()
+        
+        this.state.change(GAME_STATES.PLAYING);
     }
 
     lighting() {
@@ -201,7 +228,7 @@ export class Game {
         this.enemies.forEach(enemy => enemy.setEnabled(enemiesEnabled))
     }
 
-    start(){
+    startGame(){
         this.renderer.setAnimationLoop(() => {
             if(!this.ready){
                 if(!this.checkModelsLoading()) return 
@@ -223,7 +250,10 @@ export class Game {
     }
 
     updateTooltip() {
-        this.tooltip.updateText(`${this.fps} FPS - ${this.keys.size}`)
+        this.tooltip.update({
+            fps: this.fps,
+            life: this.player.life
+        })
     }
 
     updateKeys() {
@@ -231,6 +261,10 @@ export class Game {
     }
 
     update() {
+
+        // para o jogo se nao tiver no estado de jogando
+        if (this.state.current !== GAME_STATES.PLAYING) return;
+
         this.clock.update();
         const deltaTime = Math.min(0.05, this.clock.getDelta());
         
@@ -267,7 +301,7 @@ export class Game {
 
         // atualiza a movimentação e detecção só se o jogador 
         // tiver se movendo
-        this.updateEnemies(deltaTime)
+        this.updateEnemies(deltaTime, (event) => this.handleEvent(event))
         this.updateKeysEntities(deltaTime)
     
         // so se tiver balas ativas
@@ -292,7 +326,7 @@ export class Game {
             this.orbitControls.update();
     }
 
-    updateEnemies(deltaTime) {
+    updateEnemies(deltaTime, handleEvent) {
 
         if (!this.enemies.length) return;
 
@@ -302,7 +336,8 @@ export class Game {
             enemy.update(
                 deltaTime,
                 this.player.getPosition(),
-                this.player.isMoving
+                this.player.isMoving,
+                handleEvent
             );
 
             if (!enemy.alive) {
@@ -335,6 +370,7 @@ export class Game {
     }
 
     updateBullets(deltaTime) {
+
         if (!this.bullets.length) return;
 
         const physicsDelta = deltaTime / STEPS_PER_FRAME;
@@ -477,18 +513,69 @@ export class Game {
             distanceToWall = wall.distance
         }
 
-        // ve se atingiu inimigo com a distancia que o ray percorreu
-        const { enemy, distanceToEnemy } = this.findClosestEnemyHit(ray, distance)
+        // bala do player
+        if(bullet.entityOrigin != "ENEMY") {
 
-        // inimigo tava na frente da parede 
-        if (enemy && distanceToEnemy < distanceToWall) {
-            this.onBulletHitEnemy(bullet, enemy)   
+            // ve se atingiu inimigo com a distancia que o ray percorreu
+            const { enemy, distanceToEnemy } = this.findClosestEnemyHit(ray, distance)
+    
+            // inimigo tava na frente da parede 
+            if (enemy && distanceToEnemy < distanceToWall) {
+                this.onBulletHitEnemy(bullet, enemy)   
+            } 
+            // bateu na parede
+            else if (distanceToWall !== Infinity) {
+                bullet.destroy()                       
+            }
         } 
-        
-        // bateu na parede
-        else if (distanceToWall !== Infinity) {
-            bullet.destroy()                       
+        // bala do jogador 
+        else {
+
+            const distanceToPlayer = this.findPlayerHit(ray, distance);
+
+            if (distanceToPlayer !== null && distanceToPlayer < distanceToWall) {
+                this.onBulletHitPlayer(bullet);
+            }
+            else if (distanceToWall !== Infinity) {
+                bullet.destroy();
+            }
         }
+        
+    }
+
+    findPlayerHit(ray, maxDistance) {
+
+        const capsule = this.player.physics.playerCollider;
+        const closestRay = new THREE.Vector3();
+        const closestSegment = new THREE.Vector3();
+
+        const distanceSq = ray.distanceSqToSegment(
+            capsule.start,
+            capsule.end,
+            closestRay,
+            closestSegment
+        );
+
+        // Não houve interseção com o volume da Capsule
+        if (distanceSq > capsule.radius * capsule.radius) {
+            return null;
+        }
+
+        // Distância entre a origem do raio e o ponto mais próximo
+        const distance = ray.origin.distanceTo(closestRay);
+
+        if (distance > maxDistance) return null;
+
+        return distance;
+    }
+
+    onBulletHitPlayer(bullet) {
+
+        bullet.destroy();
+
+        console.log("Jogador atingido!");
+
+        this.playerTakeDamage()
     }
 
     shoot() {
@@ -503,16 +590,19 @@ export class Game {
         this.canShoot = false;
         this.timerToShoot = 0
         
-        // // tempo necessário para liberar o tiro
-        // const TIME_NEEDED_TO_SHOOT = 0.5; 
-        
-        // if(this.timerToShoot >= TIME_NEEDED_TO_SHOOT) {
-        //     this.canShoot = true
-        //     this.timerToShoot = 0
-        //     this.gun.restArrow.visible = true
-        // }
-        
     }
+
+    playerTakeDamage() {
+        const damage = 1;
+
+        this.player.life -= damage;
+
+        console.log("Vida:", this.player.life);
+
+        if (this.player.life <= 0) {
+            this.player_killed()
+        }
+}
 
     spawnKey(config) {
 
@@ -525,12 +615,25 @@ export class Game {
     handleEvent(event) {
         
         const { type, body } = event
-        console.log(event);
-
+    
         // identifica cada caso e retorna para onde a função foi chamada
         switch(type) {
             case EVENTS.CONSUME_KEY:
                 return this.handleConsumeKey(body)
+
+            case EVENTS.ENEMY_SHOOT:
+                this.handleEnemyShoot(body)
+
+            case EVENTS.START_GAME:
+                this.start()
+
+            case EVENTS.RESUME_GAME:
+                this.resume();
+                break;
+
+            case EVENTS.RESTART_GAME:
+                this.restart();
+                break;
 
         }
     }
@@ -546,6 +649,15 @@ export class Game {
         } else return false
     }
 
+    handleEnemyShoot(body) {
+
+        console.log("Atirou");
+
+        const { bullet } = body 
+
+        this.bullets.push(bullet)
+    }
+
     collectAllKeys() {
         Object.values(KEYS).forEach(key => {
             this.keys.add(key);
@@ -556,6 +668,14 @@ export class Game {
 
     checkModelsLoading() {
         return Object.values(this.models).every(model => model.loaded)
+    }
+
+    createEnemy(area, config) {
+        return new Enemy(this.scene, area, {
+            ...config,
+            model: this.models[config.model],
+            bulletModel: this.models.crossbow,
+        })
     }
 
 }
