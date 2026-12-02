@@ -1,55 +1,38 @@
-import {
-  InfoBox,
-  onWindowResize,
-} from "../../libs/util/util.js";
+import { InfoBox } from "../../libs/util/util.js";
 
 import { Game } from './core/Game.js';
-import { GAME_STATES } from "./core/State.js";
 
 // Game
 const game = new Game();
 
-// Disparo
+// Tiro: o Game já tem todas as guardas (estado, câmera, lock, recarga)
 document.addEventListener('mousedown', (event) => {
-  if (game.state.current !== GAME_STATES.PLAYING) return;
-  if (!game.pointerControlsOn) return;
-
-  // Botão esquerdo ou direito
-  if (event.button === 0 || event.button === 2) {
-    game.shoot(game.playerCamera);
-  }
+    if (event.button !== 0) return;
+    game.shoot();
 });
 
 // Teclas
 document.body.addEventListener('keydown', (event) => {
-  const key = event.key.toLowerCase();
+    const key = event.key.toLowerCase();
 
-  if (key === 'c') {
-    game.toggleCamera();
-  }
+    if (key === 'escape') {
+        game.pause();   // só tem efeito quando o lock não consumiu o ESC
+        return;
+    }
 
-  if (key === 'h') {
-    game.setDay(!game.state.isDay);
-  }
-
-  if (key === 'k') {
-    game.collectAllKeys();
-  }
-  
-  if (key === 'i') {
-    game.toggleInvincibleMode();
-  }
+    if (key === 'c') game.toggleCamera();
+    if (key === 'h') game.setDay(!game.state.isDay);
+    if (key === 'k') game.collectAllKeys();
+    if (key === 'i') game.toggleInvincibleMode();
 });
 
 // Previne menu de contexto
 document.addEventListener('contextmenu', (event) => {
-  event.preventDefault();
+    event.preventDefault();
 });
 
-// Redimensionamento
-window.addEventListener('resize', () => {
-  onWindowResize(game.getActiveCamera(), game.renderer);
-});
+// Redimensionamento (atualiza as duas câmeras)
+window.addEventListener('resize', () => game.resize());
 
 // Tooltip
 const information = new InfoBox();

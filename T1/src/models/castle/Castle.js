@@ -266,7 +266,7 @@ export class Castle extends Model {
                     depth: rCfg.receptacle_width,
                 },
                 portal: {
-                    radius: pCfg.base_radius/5,
+                    radius: pCfg.base_radius/2,
                     height: 0.5 * cfgScale,
                     interactionDistance: 5 * cfgScale,
                     animationSpeed: 5,
@@ -421,11 +421,16 @@ export class Castle extends Model {
     }
 
     update(deltaTime, playerPosition, isPlayerMoving, handleEvent) {
-        this.doors.forEach(door => door.update(deltaTime, playerPosition))
-        this.portals.forEach(portal => portal.update(deltaTime, playerPosition))
+        this.doors.forEach(door => door.update(deltaTime, playerPosition, handleEvent))
+        this.portals.forEach(portal => portal.update(deltaTime, playerPosition, handleEvent))
         
         // refatorar => portal vai receber atualização do pedestal 
         this.pedestal.update(deltaTime, playerPosition, handleEvent)
+    }
+
+    restart() {
+        this.portals.forEach(portal => portal.restart())
+        this.pedestal.restart()
     }
 
     // Cria as 4 torres dos cantos do castelo, posicionadas e rotacionadas.

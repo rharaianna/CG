@@ -12,6 +12,21 @@ export const SCREENS = {
             }
         ]
     },
+    
+    END: {
+        title: "HOLY CASTLE",
+        message: "Obrigado por participar dessa jornada.",
+        actions: [
+            {
+                label: "RECOMEÇAR",
+                event: EVENTS.RESTART_GAME
+            },
+            {
+                label: "AVALIAR",
+                event: EVENTS.RESTART_GAME
+            }
+        ]
+    },
 
     PAUSED: {
         title: "JOGO PAUSADO",
@@ -23,7 +38,7 @@ export const SCREENS = {
             }
         ]
     },
-
+    
     DEAD: {
         title: "GAME OVER",
         message: "Você foi derrotado.",

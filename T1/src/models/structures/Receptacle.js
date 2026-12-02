@@ -47,15 +47,37 @@ export class Receptacle extends Model {
             const position = this.worldPosition.clone()
             position.y += this.config.height
             
-            this.keyEntity = new Key(this.scene, { key: this.key, position, collectible: false, radius: 0.35, floatHeight: 0.9 })
+            // para a chave ficar sobrevoando
+            const floorY = this.y + this.config.height
+
+            this.keyEntity = new Key(this.scene, { 
+                key: this.key, 
+                position, 
+                collectible: false, 
+                radius: 0.35, 
+                floatHeight: 0.9,
+                floorY,
+                floating: true, 
+            })
+            
+            const active = handleEvent({
+                type: EVENTS.SPAWN_KEY_ENTITY,
+                body: {
+                    key: this.keyEntity
+                }
+            });
+
+            
             this.active = true;
         }
+    }
+    
+    restart(handleEvent) {
+        this.active = false;
 
-        // para a chave ficar sobrevoando
-        const floorY = this.y + this.config.height
-        
-        // mantém a chave animada
-        if(this.active)
-            this.keyEntity.animateFloating(deltaTime, floorY)
+        if (this.keyEntity) {
+            this.keyEntity.destroy();
+            this.keyEntity = null;
+        }
     }
 }

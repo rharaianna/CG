@@ -5,7 +5,10 @@ export class UI {
         this.container = document.querySelector("#screen-container");
     }
 
-    show({ title, message, actions }) {
+    show({ title, message, actions = [], passive = false }) {
+
+        // passive: a tela não bloqueia cliques no canvas (usado no START)
+        this.container.classList.toggle('passive', passive);
 
         this.container.innerHTML = `
             <main class="screen">
@@ -37,6 +40,7 @@ export class UI {
     }
 
     clear() {
+        this.container.classList.remove('passive');
         this.container.innerHTML = "";
     }
 }

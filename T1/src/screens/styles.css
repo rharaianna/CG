@@ -47,4 +47,5 @@ main .controls {
     border-radius: 10px;
     color: var(--bg-2-dark);
     font-weight: bold;
+    pointer-events: auto;
 }
