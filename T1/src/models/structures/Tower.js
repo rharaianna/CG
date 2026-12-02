@@ -2,18 +2,22 @@ import * as THREE from "three"
 import { Model } from "../Model.js"
 import { Evaluator, Brush, SUBTRACTION } from 'three-bvh-csg';
 import { applyHolesToTower } from "../../utils/CSGModifiers.js";
-import { materials } from "../material.configs.js";
+import { materials, createStoneMaterial } from "../material.configs.js";
 
 const evaluator = new Evaluator();
 
 export class Tower extends Model {
-    constructor(x, y, z, material, height, radius, innerRadius, radialSegments, brickHeight, config, pocketDepth = height / 3, ceilY, ceilHeight) {
+    constructor(x, y, z, material, height, radius, innerRadius, radialSegments, brickHeight, config, pocketDepth = height / 3, ceilY, ceilHeight, merlonMaterial = material) {
         super(x, y, z, material)
 
         const geometry = new THREE.CylinderGeometry(radius, radius, height, radialSegments)
         const innerGeometry = new THREE.CylinderGeometry(innerRadius + (radius - innerRadius)/2, innerRadius + (radius - innerRadius)/2, ceilHeight, radialSegments)
+        const towerMaterial = createStoneMaterial(
+            (Math.PI * 2 * radius) / 6,
+            height / 6
+        )
         
-        let cylinder = new THREE.Mesh(geometry, material)
+        let cylinder = new THREE.Mesh(geometry, towerMaterial)
         let floor = new THREE.Mesh(innerGeometry, materials.rotten_wood)
         let ceil = new THREE.Mesh(innerGeometry, materials.bricks)
 
@@ -25,7 +29,7 @@ export class Tower extends Model {
         for (let i=0; i< merlonsNumber; i++) {
             
             const angle = (i / merlonsNumber) * Math.PI * 2
-            const merlon = new THREE.Mesh(new THREE.BoxGeometry(brickWidth, brickHeight, brickDepth), this.material)
+            const merlon = new THREE.Mesh(new THREE.BoxGeometry(brickWidth, brickHeight, brickDepth), merlonMaterial)
 
             merlon.position.set(
                 Math.cos(angle) * radius,
@@ -67,7 +71,10 @@ export class Tower extends Model {
             }
             
             if(!!config) 
-                 cylinder = applyHolesToTower(towerBrush, radius, innerRadius > 0 ? innerRadius : 0, height, config);
+                 cylinder = applyHolesToTower(towerBrush, radius, innerRadius > 0 ? innerRadius : 0, height, {
+                     ...config,
+                     material: towerMaterial
+                 });
             
         }        
         

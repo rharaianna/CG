@@ -1,56 +1,42 @@
-import {
-  InfoBox,
-  onWindowResize,
-} from "../../libs/util/util.js";
+import { InfoBox } from "../../libs/util/util.js";
 
 import { Game } from './core/Game.js';
 
-// listeners
-document.body.addEventListener('click', function (event) {
-  game.shoot()
+// Game
+const game = new Game();
+
+// Tiro: o Game já tem todas as guardas (estado, câmera, lock, recarga)
+document.addEventListener('mousedown', (event) => {
+    if (event.button !== 0) return;
+    game.shoot();
 });
 
-document.body.addEventListener('keydown', function (event) {
-  const key = event.key.toLowerCase();
+// Teclas
+document.body.addEventListener('keydown', (event) => {
+    const key = event.key.toLowerCase();
 
-  if (key === 'c') {
-    game.toggleCamera();
-  }
-
-  if (key === 'h') {
-    game.setDay(!game.state.isDay);
-  }
-
-  if (key === 'k') {
-    game.collectAllKeys();
-  }
-});
-
-// disparo
-document.addEventListener('mousedown', (evento) => {
-  if (game.pointerControlsOn) {
-    // 0->botao esquerdo e 2->boato direito
-    if (evento.button === 0 || evento.button === 2) {
-      game.shoot(game.playerCamera);
+    if (key === 'escape') {
+        game.pause();   // só tem efeito quando o lock não consumiu o ESC
+        return;
     }
-  }
+
+    if (key === 'c') game.toggleCamera();
+    if (key === 'h') game.setDay(!game.state.isDay);
+    if (key === 'k') game.collectAllKeys();
+    if (key === 'i') game.toggleInvincibleMode();
 });
 
-// previne menu de contexto ao apertar botao direito
-document.addEventListener('contextmenu', (evento) => {
-  evento.preventDefault();
+// Previne menu de contexto
+document.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
 });
 
-window.addEventListener('resize', function () { 
-  onWindowResize(game.getActiveCamera(), game.renderer) 
-}, false);
- 
-// game
-const game = new Game()
-game.start()
+// Redimensionamento (atualiza as duas câmeras)
+window.addEventListener('resize', () => game.resize());
 
-// tooltip na tela
-let information = new InfoBox();
+// Tooltip
+const information = new InfoBox();
+
 information.add("Trabalho versão 2.0");
 information.addParagraph();
 information.add("- Use o mouse para visualizar");
@@ -59,6 +45,7 @@ information.add("- Use SHIFT para correr");
 information.add("- Aperte C para trocar de câmera");
 information.add("- Aperte K para coletar todas as chaves");
 information.add("- Aperte H para alternar entre dia/noite");
+information.add("- Aperte I para alternar o modo invencível");
 information.addParagraph();
 information.add("por Isadora, João Pedro & Rhara");
 information.show();
