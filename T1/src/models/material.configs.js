@@ -1,20 +1,126 @@
-import * as THREE from "three";
+import * as THREE from 'three';
+
+const loader = new THREE.TextureLoader();
+const grassTexture = loader.load(
+    new URL('../../../assets/textures/grass.jpg', import.meta.url).href
+);
+grassTexture.wrapS = THREE.RepeatWrapping;
+grassTexture.wrapT = THREE.RepeatWrapping;
+grassTexture.colorSpace = THREE.SRGBColorSpace;
+grassTexture.anisotropy = 8;
+
+export function createGrassMaterial(width = 12, depth = 12, tileSize = 12) {
+    const map = grassTexture.clone();
+    map.wrapS = THREE.RepeatWrapping;
+    map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(width / tileSize, depth / tileSize);
+    map.anisotropy = 8;
+
+    return new THREE.MeshStandardMaterial({
+        map,
+        color: 0xc8c9b8,
+        roughness: 1,
+    });
+}
+
+function loadTiledTexture(path, repeatX = 2, repeatY = 2, isColor = false) {
+    const textureUrl = new URL(path, import.meta.url).href;
+    const texture = loader.load(textureUrl);
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(repeatX, repeatY);
+    texture.anisotropy = 8;
+    texture.generateMipmaps = true;
+
+    if (isColor) {
+        texture.colorSpace = THREE.SRGBColorSpace;
+    }
+
+    return texture;
+}
+
+
+export function createStoneMaterial(repeatX, repeatY) {
+    const map = sandstoneColor.clone();
+    const roughnessMap = sandstoneRoughness.clone();
+    const bumpMap = sandstoneHeight.clone();
+
+    for (const texture of [map, roughnessMap, bumpMap]) {
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(repeatX, repeatY);
+        texture.anisotropy = 8;
+        texture.generateMipmaps = true;
+    }
+
+    return new THREE.MeshStandardMaterial({
+        map,
+        roughnessMap,
+        bumpMap,
+        color:new THREE.Color('rgb(255, 255, 255)'),
+        bumpScale: 3,
+        roughness: 0.85,
+    });
+}
+
+export function createRoofMaterial(repeatX, repeatY) {
+    const map = sandstoneColor.clone();
+    const roughnessMap = sandstoneRoughness.clone();
+    const bumpMap = sandstoneHeight.clone();
+
+    for (const texture of [map, roughnessMap, bumpMap]) {
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(repeatX, repeatY);
+        texture.anisotropy = 8;
+        texture.generateMipmaps = true;
+    }
+
+    return new THREE.MeshStandardMaterial({
+        map,
+        roughnessMap,
+        bumpMap,
+        color:new THREE.Color('rgb(255, 255, 255)'),
+        bumpScale: 3,
+        roughness: 0.85,
+    });
+}
+
+const sandstoneColor = loadTiledTexture(
+    '../../assets/texture/bricks_0019_color_1k.jpg',
+    1, 1,
+    true
+);
+
+const sandstoneRoughness = loadTiledTexture(
+    '../../assets/texture/bricks_0019_roughness_1k.jpg',
+    1, 1
+);
+
+const sandstoneHeight = loadTiledTexture(
+    '../../assets/texture/bricks_0019_height_1k.png',
+    1, 1
+);
 
 export const materials = {
-    grass: new THREE.MeshLambertMaterial({
-        color: "#4b6c41",
+    grass: createGrassMaterial(),
 
-    }),
-    bricks: new THREE.MeshLambertMaterial({
-        color: "#a8987e",
+    castleWall: createStoneMaterial(1, 1),
+    castleTower: createStoneMaterial(1, 1),
+    castleMerlons: createStoneMaterial(1, 1),
 
+
+
+    bricks: new THREE.MeshStandardMaterial({
+        map: sandstoneColor,
+        roughnessMap: sandstoneRoughness,
+        bumpMap: sandstoneHeight,
+        color: new THREE.Color().setRGB(1.35, 1.25, 1.12),
+        bumpScale: 0.04,
+        roughness: 1,
     }),
     rotten_wood: new THREE.MeshLambertMaterial({
         color: "#312921",
-
-    }),
-    water: new THREE.MeshLambertMaterial({
-        color: "#2a5a85",
 
     }),
     ghost: new THREE.MeshLambertMaterial({

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { Model } from "../Model.js";
 import { applyHolesToWall } from "../../utils/CSGModifiers.js";
+import { createStoneMaterial } from "../material.configs.js";
 
 export class Wall extends Model {
     constructor(x, y, z, material, width, height, depth, windowsConfig) {
@@ -15,7 +16,8 @@ export class Wall extends Model {
         this.depth = depth;
 
         const geometry = new THREE.BoxGeometry(width, height, depth);
-        let mesh = new THREE.Mesh(geometry, material);
+        const wallMaterial = createStoneMaterial(width / 6, height / 6)
+        let mesh = new THREE.Mesh(geometry, wallMaterial)
                 
         mesh = this.renderWindows(windowsConfig, mesh, material)
         this.object.add(mesh)

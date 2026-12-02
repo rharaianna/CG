@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const TREE_AMOUNT = 200
+const TREE_AMOUNT = 1
 const TREE_HEIGHT = 9
 const MIN_SPACING = 7        // distância mínima entre árvores
 const MARGIN = 2.5           // folga das bordas e da estrada

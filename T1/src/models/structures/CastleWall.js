@@ -5,14 +5,14 @@ import { Wall } from "./Wall.js";
   * geometria similar a Wall mas tem os merlões posicionados em cima, precisa de receber o raio da torre para posicionar corretamente
 **/
 export class CastleWall extends Wall {
-    constructor(x, y, z, material, width, height, depth, towerRadius, windowsConfig) {
+    constructor(x, y, z, material, width, height, depth, towerRadius, windowsConfig, merlonMaterial = material) {
         super(x, y, z, material, width, height, depth, windowsConfig);
 
         this.towerRadius = towerRadius
-        this.drawMerlons(width, depth)
+        this.drawMerlons(width, depth, merlonMaterial)
     }
 
-    drawMerlons(width, depth) {
+    drawMerlons(width, depth, material) {
         const brickSpacing = 0.3 * depth
         const brickWidth = 0.8 * depth
         const brickHeight = 0.5 * depth
@@ -31,7 +31,7 @@ export class CastleWall extends Wall {
         for (let i = 0; i < brickNumber; i++) {
             let merlon1 = new THREE.Mesh(
                 new THREE.BoxGeometry(brickWidth, brickHeight, brickDepth),
-                this.material
+                material
             );
 
             merlon1.position.set(
@@ -42,7 +42,7 @@ export class CastleWall extends Wall {
 
             let merlon2 = new THREE.Mesh(
                 new THREE.BoxGeometry(brickWidth, brickHeight, brickDepth),
-                this.material
+                material
             );
 
             merlon2.position.set(

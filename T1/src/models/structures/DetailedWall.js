@@ -25,8 +25,9 @@ export class DetailedWall extends Wall {
         this.object.translateX(-denteWidth)  
 
         // dente da parede
+        const denteGeometry = new THREE.BoxGeometry(denteWidth, height, depth)
         let dente = new THREE.Mesh(
-            new THREE.BoxGeometry(denteWidth, height, depth), 
+            denteGeometry,
             this.material
         );
         dente.translateZ(denteWidth/2 - depth/2)
@@ -35,8 +36,9 @@ export class DetailedWall extends Wall {
         this.add(dente)
         
         // parede restante 
+        const remainingGeometry = new THREE.BoxGeometry(remaining, height, depth)
         let remainingWall = new THREE.Mesh(
-            new THREE.BoxGeometry(remaining, height, depth), 
+            remainingGeometry,
             this.material
         );
         remainingWall.translateX(-mainWidth/2 -remaining/2 +depth/2)
