@@ -35,7 +35,7 @@ export class Bridge extends Model {
         const platform = new THREE.Mesh(platform_geometry, this.material)
 
         const walkway_geometry = new THREE.BoxGeometry(this.width / 3, this.height / 3, walkway_depth)
-        const walkway = new THREE.Mesh(walkway_geometry, materials.bricks)
+        const walkway = new THREE.Mesh(walkway_geometry, materials.castleSoilPath)
 
         const forma = new THREE.Shape();
 
@@ -47,7 +47,7 @@ export class Bridge extends Model {
 
         const geometria = new THREE.ExtrudeGeometry(forma, { depth: this.height / 3, bevelEnabled: false });
 
-        const funil = new THREE.Mesh(geometria, materials.bricks);
+        const funil = new THREE.Mesh(geometria, materials.castleSoil);
         funil.rotateX(-Math.PI / 2)
         funil.translateY(walkway_depth / 2)
         funil.translateZ(0.0002 - this.height / 6)
