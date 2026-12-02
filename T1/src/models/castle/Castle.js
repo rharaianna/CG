@@ -20,6 +20,7 @@ import { MovementArea } from "../MovementArea.js";
 import { Vector3 } from "../../../../build/three.core.js";
 import { Bridge } from "../Bridge.js";
 import { Pedestal } from "../structures/Pedestal.js";
+import { Torch } from "../structures/Torch.js";
 
 
 export class Castle extends Model {
@@ -368,6 +369,9 @@ export class Castle extends Model {
 
         const bridge = new Bridge(0, BRIDGE_Y, BRIDGE_Z, createGrassMaterial(bCfg.brigdeWitdh, bCfg.bridgeDepth), bCfg.brigdeWitdh, bCfg.bridgeHeight, bCfg.bridgeDepth)
         this.add(bridge)
+
+        const torch = new Torch(0 , 0 , 0, null)
+        this.add(torch)
     } 
 
     addDoor(config) {

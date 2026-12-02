@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const TREE_AMOUNT = 1
+const TREE_AMOUNT = 0
 const TREE_HEIGHT = 9
 const MIN_SPACING = 7        // distância mínima entre árvores
 const MARGIN = 2.5           // folga das bordas e da estrada
@@ -25,14 +25,14 @@ export class Forest {
     // offset positivo aumenta o retângulo, negativo diminui
     isInside(x, z, factor, offset) {
         return Math.abs(x) <= this.areaWidth * factor + offset &&
-               Math.abs(z) <= this.areaDepth * factor + offset
+            Math.abs(z) <= this.areaDepth * factor + offset
     }
 
     isValidSpot(x, z) {
         const insideArea = this.isInside(x, z, 2, -MARGIN)
         const insideHole = this.isInside(x, z, 1.5, MARGIN)
         const onRoad = this.isInside(x, z, 1.65, MARGIN) &&
-                       !this.isInside(x, z, 1.6, -MARGIN)
+            !this.isInside(x, z, 1.6, -MARGIN)
         // deixa livre o caminho na direção da ponte (+Z)
         const onBridgePath = z > 0 && Math.abs(x) < 10
 
@@ -84,32 +84,67 @@ export class Forest {
 
     // só pode ser chamado depois que os modelos carregarem
     plant(models) {
+        const CHUNK_SIZE = 40   // tamanho da célula, veja o passo 2
+        const chunks = new Map()
+
+        // agrupa as árvores por tipo e por célula do mapa
         for (const spot of this.spots) {
-            const tree = this.createTree(models[spot.type], TREE_HEIGHT * spot.size)
-            tree.position.set(spot.x, this.groundY, spot.z)
-            tree.rotation.y = spot.rotationY
-            this.trees.add(tree)
+            const cx = Math.floor(spot.x / CHUNK_SIZE)
+            const cz = Math.floor(spot.z / CHUNK_SIZE)
+            const key = `${spot.type}|${cx}|${cz}`
+            if (!chunks.has(key)) chunks.set(key, [])
+            chunks.get(key).push(spot)
         }
-    }
 
-    createTree(model, height) {
-        const mesh = model.object.clone()  // compartilha geometria e material
+        // normalização do modelo (feita 1 vez por tipo, não por árvore)
+        const norms = {}
+        for (const type of TREE_TYPES) {
+            const root = models[type].object
+            root.updateMatrixWorld(true)
 
-        // ajusta a altura, independentemente da escala original do arquivo
-        const box = new THREE.Box3().setFromObject(mesh)
-        const size = box.getSize(new THREE.Vector3())
-        mesh.scale.multiplyScalar(height / size.y)
+            const box = new THREE.Box3().setFromObject(root)
+            const size = box.getSize(new THREE.Vector3())
+            const center = box.getCenter(new THREE.Vector3())
+            const k = TREE_HEIGHT / size.y
 
-        // centraliza em X/Z e apoia a base em y = 0
-        box.setFromObject(mesh)
-        const center = box.getCenter(new THREE.Vector3())
-        mesh.position.x -= center.x
-        mesh.position.y -= box.min.y
-        mesh.position.z -= center.z
+            // p' = k * p + t  (escala e apoia a base em y = 0, centrado em X/Z)
+            norms[type] = new THREE.Matrix4()
+                .makeTranslation(-center.x * k, -box.min.y * k, -center.z * k)
+                .multiply(new THREE.Matrix4().makeScale(k, k, k))
+        }
 
-        // o grupo vira o "pivô" na base da árvore
-        const pivot = new THREE.Group()
-        pivot.add(mesh)
-        return pivot
+        const spotMatrix = new THREE.Matrix4()
+        const quat = new THREE.Quaternion()
+        const yAxis = new THREE.Vector3(0, 1, 0)
+        const finalMatrix = new THREE.Matrix4()
+
+        for (const [key, spots] of chunks) {
+            const type = key.split('|')[0]
+            const root = models[type].object
+
+            root.traverse((child) => {
+                if (!child.isMesh) return
+
+                const instanced = new THREE.InstancedMesh(child.geometry, child.material, spots.length)
+                instanced.castShadow = true
+                instanced.receiveShadow = true
+
+                spots.forEach((spot, i) => {
+                    quat.setFromAxisAngle(yAxis, spot.rotationY)
+                    spotMatrix.compose(
+                        new THREE.Vector3(spot.x, this.groundY, spot.z),
+                        quat,
+                        new THREE.Vector3(spot.size, spot.size, spot.size)
+                    )
+                    // spot * normalização * transformação do mesh dentro do FBX
+                    finalMatrix.copy(spotMatrix).multiply(norms[type]).multiply(child.matrixWorld)
+                    instanced.setMatrixAt(i, finalMatrix)
+                })
+
+                instanced.instanceMatrix.needsUpdate = true
+                instanced.computeBoundingSphere()   // necessário para o frustum culling funcionar
+                this.trees.add(instanced)
+            })
+        }
     }
 }
