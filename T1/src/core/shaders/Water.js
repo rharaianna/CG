@@ -91,10 +91,10 @@ class Water extends Mesh {
 					'size': { value: 1.0 },
 					'distortionScale': { value: 20.0 },
 					'textureMatrix': { value: new Matrix4() },
-					'sunColor': { value: new Color( 0x7F7F7F ) },
+					'sunColor': { value: new Color( 0x223022c ) },
 					'sunDirection': { value: new Vector3( 0.70707, 0.70707, 0 ) },
 					'eye': { value: new Vector3() },
-					'waterColor': { value: new Color( 0x555555 ) }
+					'waterColor': { value: new Color( 0x223022 ) }
 				}
 			] ),
 

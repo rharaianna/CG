@@ -33,7 +33,7 @@ export class Game {
         this.ready = false
         this.renderer = initRenderer('rgba(0, 0, 0, 0.69)', THREE.PCFShadowMap);
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1.08;
+        this.renderer.toneMappingExposure = 1.0;
         this.state = new State();
         this.lighting()
 
@@ -183,7 +183,7 @@ export class Game {
         }
 
         const ambientColor = this.state.isDay ? 'rgb(254, 225, 251)' : 'rgb(220, 233, 255)';
-        const directionalColor = this.state.isDay ? 'rgb(244, 225, 183)' : 'rgb(128, 172, 243)';
+        const directionalColor = this.state.isDay ? 'rgb(248, 237, 214)' : 'rgb(128, 172, 243)';
 
         this.dirLight2.color.set(ambientColor);
         this.dirLight2.intensity = this.state.isDay ? 0.8 : 0.4;

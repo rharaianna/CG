@@ -57,25 +57,48 @@ export function createStoneMaterial(repeatX, repeatY) {
         map,
         roughnessMap,
         bumpMap,
-        color: new THREE.Color().setRGB(1.35, 1.25, 1.12),
-        bumpScale: 0.024,
+        color:new THREE.Color('rgb(255, 255, 255)'),
+        bumpScale: 3,
+        roughness: 0.85,
+    });
+}
+
+export function createRoofMaterial(repeatX, repeatY) {
+    const map = sandstoneColor.clone();
+    const roughnessMap = sandstoneRoughness.clone();
+    const bumpMap = sandstoneHeight.clone();
+
+    for (const texture of [map, roughnessMap, bumpMap]) {
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(repeatX, repeatY);
+        texture.anisotropy = 8;
+        texture.generateMipmaps = true;
+    }
+
+    return new THREE.MeshStandardMaterial({
+        map,
+        roughnessMap,
+        bumpMap,
+        color:new THREE.Color('rgb(255, 255, 255)'),
+        bumpScale: 3,
         roughness: 0.85,
     });
 }
 
 const sandstoneColor = loadTiledTexture(
-    '../../assets/texture/large_sandstone_blocks_01_diff_1k.jpg',
+    '../../assets/texture/bricks_0019_color_1k.jpg',
     1, 1,
     true
 );
 
 const sandstoneRoughness = loadTiledTexture(
-    '../../assets/texture/large_sandstone_blocks_01_rough_1k.jpg',
+    '../../assets/texture/bricks_0019_roughness_1k.jpg',
     1, 1
 );
 
 const sandstoneHeight = loadTiledTexture(
-    '../../assets/texture/large_sandstone_blocks_01_disp_1k.png',
+    '../../assets/texture/bricks_0019_height_1k.png',
     1, 1
 );
 

@@ -15,8 +15,8 @@ export class WaterSurface {
                 textureWidth: 512,
                 textureHeight: 512,
                 waterNormals: normals,
-                waterColor: 0x2a5a85,
-                sunColor: 0xffffff,
+                waterColor: 0x223022,
+                sunColor: 0x223022,
                 distortionScale: 3,
                 alpha: 0.9,
             }
