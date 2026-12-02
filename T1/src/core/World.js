@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Castle } from '../models/castle/Castle.js';
 import { createGroundPlaneXZ } from '../../../libs/util/util.js';
 import { House } from '../models/buildings/House.js';
-import { materials } from '../models/material.configs.js';
+import { createGrassMaterial, materials } from '../models/material.configs.js';
 import { Floor } from '../models/structures/Floor.js';
 import { config as houseConfig } from '../models/buildings/house.config.js';
 import { WaterSurface } from '../models/WaterSurface.js';
@@ -34,7 +34,8 @@ export class World {
         // para os objetos posicionados acima dele
         this.FLOOR_Y = this.FLOOR_HEIGHT
 
-        this.floor = new Floor(0, this.FLOOR_HEIGHT/2 + 0.01, 0, materials.grass, this.FLOOR_WIDTH, this.FLOOR_HEIGHT, this.FLOOR_DEPTH);
+        const grassMaterial = createGrassMaterial(this.FLOOR_WIDTH, this.FLOOR_DEPTH);
+        this.floor = new Floor(0, this.FLOOR_HEIGHT/2 + 0.01, 0, grassMaterial, this.FLOOR_WIDTH, this.FLOOR_HEIGHT, this.FLOOR_DEPTH);
         this.castle = new Castle(scene, 0, this.FLOOR_Y, 0, null, this.CASTLE_WIDTH, this.CASTLE_DEPTH, this.SCALE)
         
         this.house1 = new House(

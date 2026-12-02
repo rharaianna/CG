@@ -1,6 +1,27 @@
 import * as THREE from 'three';
 
 const loader = new THREE.TextureLoader();
+const grassTexture = loader.load(
+    new URL('../../../assets/textures/grass.jpg', import.meta.url).href
+);
+grassTexture.wrapS = THREE.RepeatWrapping;
+grassTexture.wrapT = THREE.RepeatWrapping;
+grassTexture.colorSpace = THREE.SRGBColorSpace;
+grassTexture.anisotropy = 8;
+
+export function createGrassMaterial(width = 12, depth = 12, tileSize = 12) {
+    const map = grassTexture.clone();
+    map.wrapS = THREE.RepeatWrapping;
+    map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(width / tileSize, depth / tileSize);
+    map.anisotropy = 8;
+
+    return new THREE.MeshStandardMaterial({
+        map,
+        color: 0xc8c9b8,
+        roughness: 1,
+    });
+}
 
 function loadTiledTexture(path, repeatX = 2, repeatY = 2, isColor = false) {
     const textureUrl = new URL(path, import.meta.url).href;
@@ -36,6 +57,7 @@ export function createStoneMaterial(repeatX, repeatY) {
         map,
         roughnessMap,
         bumpMap,
+        color: new THREE.Color().setRGB(1.35, 1.25, 1.12),
         bumpScale: 0.024,
         roughness: 0.85,
     });
@@ -58,10 +80,7 @@ const sandstoneHeight = loadTiledTexture(
 );
 
 export const materials = {
-    grass: new THREE.MeshLambertMaterial({
-        color: "#4b6c41",
-
-    }),
+    grass: createGrassMaterial(),
 
     castleWall: createStoneMaterial(1, 1),
     castleTower: createStoneMaterial(1, 1),
@@ -73,6 +92,7 @@ export const materials = {
         map: sandstoneColor,
         roughnessMap: sandstoneRoughness,
         bumpMap: sandstoneHeight,
+        color: new THREE.Color().setRGB(1.35, 1.25, 1.12),
         bumpScale: 0.04,
         roughness: 1,
     }),
