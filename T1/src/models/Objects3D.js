@@ -19,6 +19,9 @@ const BARE_BRANCH_PATH = new URL("../assets/bullets/bare_branch.fbx", import.met
 const APPLE_TREE_PATH = new URL("../assets/trees/apple_tree.fbx", import.meta.url).href
 const AUTUMN_TREE_PATH = new URL("../assets/trees/autumn_tree.fbx", import.meta.url).href
 
+// dolphin
+const DOLPHIN_PATH = new URL("../assets/enemies/dolphin.obj", import.meta.url).href
+
 export class Objects3D {
     constructor(scene) {
         this.scene = scene
@@ -111,5 +114,9 @@ export class Objects3D {
 
     loadAutumnTree() {
         return this.loadFBX(AUTUMN_TREE_PATH, materials.tree, 5, false)
+    }
+
+    loadDolphin(){
+        return this.loadOBJ(DOLPHIN_PATH, null, 5, !false)
     }
 }

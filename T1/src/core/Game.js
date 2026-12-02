@@ -59,6 +59,7 @@ export class Game {
         this.models = {
             ghost: this.objects.loadGhost(),  
             tree: this.objects.loadTree(),
+            dolphin: this.objects.loadDolphin(),
 
             crossbow: this.objects.loadCrossbow(),
 
