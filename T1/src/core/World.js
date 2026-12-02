@@ -5,6 +5,7 @@ import { House } from '../models/buildings/House.js';
 import { materials } from '../models/material.configs.js';
 import { Floor } from '../models/structures/Floor.js';
 import { config as houseConfig } from '../models/buildings/house.config.js';
+import { Area } from '../models/structures/Area.js';
 
 export class World {
     constructor(scene) {
@@ -17,7 +18,7 @@ export class World {
         //scene.add(axesHelper);
         
         // create the ground plane
-        let plane = createGroundPlaneXZ(300, 300)
+        let plane = createGroundPlaneXZ(900, 900)
         this.collisionEnabledGroup.add(plane);
         
         // tamanhos aproximados do castelo
@@ -29,11 +30,24 @@ export class World {
         this.FLOOR_WIDTH  = this.CASTLE_WIDTH * 1.1;
         this.FLOOR_DEPTH  = this.CASTLE_DEPTH * 1.1;
 
+        this.AREA_HEIGHT = this.FLOOR_HEIGHT
+        this.AREA_WIDTH = this.FLOOR_WIDTH
+        this.AREA_DEPTH  = this.FLOOR_DEPTH
+
         // para os objetos posicionados acima dele
         this.FLOOR_Y = this.FLOOR_HEIGHT
 
         this.floor = new Floor(0, this.FLOOR_HEIGHT/2 + 0.01, 0, materials.grass, this.FLOOR_WIDTH, this.FLOOR_HEIGHT, this.FLOOR_DEPTH);
+                
+        this.area = new Area(0, this.AREA_HEIGHT/2 + 0.01, 0, materials.grass, this.AREA_WIDTH, this.AREA_HEIGHT, this.AREA_DEPTH)
+        this.area.object.rotateX(-Math.PI / 2);
+
         this.castle = new Castle(scene, 0, this.FLOOR_Y, 0, null, this.CASTLE_WIDTH, this.CASTLE_DEPTH, this.SCALE)
+
+
+        console.log("flooh: " + this.floor.y)
+        console.log("areah: " + this.floor.y)
+        console.log("flooh: " + this.castle.y)
         
         this.house1 = new House(
             scene, 
@@ -56,6 +70,7 @@ export class World {
         this.collisionEnabledGroup.add(this.house1.object)
         this.collisionEnabledGroup.add(this.house2.object)
         this.collisionEnabledGroup.add(this.floor.object)
+        this.collisionEnabledGroup.add(this.area.object)
 
         // grupo que so tem a vista mas não tem colisão
         this.collisionDisabledGroup.add(this.castle.collisionDisabledGroup)

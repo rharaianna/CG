@@ -69,9 +69,17 @@ export class Game {
         this.models = {
             ghost: this.objects.loadGhost(),
             tree: this.objects.loadTree(),
+            dolphin: this.objects.loadDolphin(),
+
             crossbow: this.objects.loadCrossbow(),
-            arrow: this.objects.loadArrow()
-        };
+
+            arrow: this.objects.loadArrow(),
+            stone: this.objects.loadGreyStone(),
+            branch: this.objects.loadBareBranch(),
+
+            //appleTree: this.objects.loadAppleTree(),
+            autumnTree: this.objects.loadAutumnTree(),
+        }
 
         this.scene.add(this.playerCamera);
 
@@ -587,9 +595,17 @@ export class Game {
     async checkIsReady() {
 
         try {
-            const [ghost, tree, crossbow, arrow] = await Promise.all(Object.values(this.models));
+            
+            const entries = Object.entries(this.models);
 
-            this.models = { ghost, tree, crossbow, arrow };
+            const loadedModels = await Promise.all(
+                entries.map(async ([name, promise]) => [
+                    name,
+                    await promise
+                ])
+            );
+
+            this.models = Object.fromEntries(loadedModels);
 
             this.gun = new Gun(
                 this.playerCamera,
