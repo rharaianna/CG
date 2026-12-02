@@ -1,3 +1,5 @@
+import * as THREE from "three";
+
 import { FBXLoader } from "../../../build/jsm/loaders/FBXLoader.js"
 import { OBJLoader } from "../../../build/jsm/loaders/OBJLoader.js"
 import { materials } from "./material.configs.js"
@@ -18,6 +20,7 @@ const BARE_BRANCH_PATH = new URL("../assets/bullets/bare_branch.fbx", import.met
 // trees
 const APPLE_TREE_PATH = new URL("../assets/trees/apple_tree.fbx", import.meta.url).href
 const AUTUMN_TREE_PATH = new URL("../assets/trees/autumn_tree.fbx", import.meta.url).href
+const CYPRESS_TREE_PATH = new URL("../assets/trees/cypress_tree.fbx", import.meta.url).href
 
 export class Objects3D {
     constructor(scene) {
@@ -62,12 +65,12 @@ export class Objects3D {
         return asset
     }
 
-    loadFBX(path, scale, addToScene) {
-        return this.loadObject(new FBXLoader(), path, scale, addToScene)
+    loadFBX(path, material, scale, addToScene) {
+        return this.loadObject(new FBXLoader(), path, material, scale, addToScene)
     }
 
-    loadOBJ(path, scale, addToScene) {
-        return this.loadObject(new OBJLoader(), path, scale, addToScene)
+    loadOBJ(path, material, scale, addToScene) {
+        return this.loadObject(new OBJLoader(), path, material, scale, addToScene)
     }
 
     // enemies
@@ -96,20 +99,19 @@ export class Objects3D {
     }
 
     loadGreyStone() {
-        return this.loadFBX(GREY_STONE_PATH, materials.arrow, 1, false)
+        return this.loadFBX(GREY_STONE_PATH, null, 1, false)
     }
 
     loadBareBranch() {
-        return this.loadFBX(BARE_BRANCH_PATH, materials.arrow, 1, false)
+        return this.loadFBX(BARE_BRANCH_PATH, null, 1, false)
     }
 
 
     // trees
     loadAppleTree() {
-        return this.loadFBX(APPLE_TREE_PATH, materials.tree, 5, false)
+        return this.loadFBX(APPLE_TREE_PATH, materials.blue, 5, false)
     }
-
     loadAutumnTree() {
-        return this.loadFBX(AUTUMN_TREE_PATH, materials.tree, 5, false)
+        return this.loadFBX(AUTUMN_TREE_PATH, null, 5, false)
     }
 }

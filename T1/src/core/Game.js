@@ -66,7 +66,7 @@ export class Game {
             stone: this.objects.loadGreyStone(),
             branch: this.objects.loadBareBranch(),
 
-            //appleTree: this.objects.loadAppleTree(),
+            appleTree: this.objects.loadAppleTree(),
             autumnTree: this.objects.loadAutumnTree(),
         }
 
@@ -535,7 +535,7 @@ export class Game {
     handleEvent(event) {
         
         const { type, body } = event
-        console.log(event);
+        // console.log(event);
 
         // identifica cada caso e retorna para onde a função foi chamada
         switch(type) {
