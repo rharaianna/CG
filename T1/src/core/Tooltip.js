@@ -4,6 +4,7 @@ export class Tooltip {
     constructor() {
         this.box = document.createElement('div');
         this.box.id = "box";
+        this.box.style.minWidth = "200px";
         this.box.style.padding = "6px 14px";
         this.box.style.top = "0";
         this.box.style.left = "0";
@@ -15,12 +16,23 @@ export class Tooltip {
         this.box.style.color = "white";
         this.box.style.fontFamily = "Roboto, sans-serif";
 
-        this.keyBox = document.createElement('div')
-        this.box.appendChild(this.keyBox)
-
         this.textnode = document.createTextNode("");
         this.box.appendChild(this.textnode);
         document.body.appendChild(this.box);
+
+        this.keyBox = document.createElement('div')
+        this.box.appendChild(this.keyBox)
+
+        this.hud = document.createElement('div');
+        this.hud.className = 'playerHud';
+            this.hud.innerHTML = `
+            <div class="name">Vida: </div>
+            <div class="health-bar">
+                <div class="fill"></div>
+            </div>
+        `;
+                
+        this.box.appendChild(this.hud)
 
         this.keys = []
     }
@@ -54,8 +66,15 @@ export class Tooltip {
         this.keyBox.replaceChildren(div)
     }
 
-    updateText(text) {
-        this.textnode.textContent = text
+    update(opt) {
+        const { fps, life } = opt   
+
+        // atualiza hud da vida
+        const fill = this.hud.querySelector(".fill")
+        const perc = Math.floor((life / 5) * 100);
+        fill.style.width = `${perc}%`
+
+        this.textnode.textContent = (`${fps} FPS`)
     }
 
     add(text) {

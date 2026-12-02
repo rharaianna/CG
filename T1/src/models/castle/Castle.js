@@ -269,7 +269,7 @@ export class Castle extends Model {
                     depth: rCfg.receptacle_width,
                 },
                 portal: {
-                    radius: pCfg.base_radius/5,
+                    radius: pCfg.base_radius/2,
                     height: 0.5 * cfgScale,
                     interactionDistance: 5 * cfgScale,
                     animationSpeed: 5,
@@ -359,10 +359,22 @@ export class Castle extends Model {
         const movementArea4Position = new Vector3(-towerX, y + movementArea4Dimensions.height, -towerZ)
         this.towerMovementArea = new MovementArea(scene, movementArea4Position, movementArea4Dimensions, 15, 15)
     
+        // inimigo na torre redonda
+        const movementArea5Dimensions = {
+            width: 200,
+            depth: 20,
+            height: 1,
+        }
+
+        const movementArea5Position = new Vector3(0, y + movementArea5Dimensions.height/2, 135)
+        this.waterMovementArea = new MovementArea(scene, movementArea5Position, movementArea5Dimensions, 15, 15)
+    
+
         this.collisionDisabledGroup.add(this.secondFloorMovementArea.object)
         this.collisionDisabledGroup.add(this.frontalTowerMovementArea.object)
         this.collisionDisabledGroup.add(this.internalBuildingMovementArea.object)
         this.collisionDisabledGroup.add(this.towerMovementArea.object)
+        this.collisionDisabledGroup.add(this.waterMovementArea.object)
         
         const BRIDGE_Z = bCfg.bridgeDepth/2 + bCfg.bridgeDepth/6 + bCfg.bridgeDepth/4 + FRONTTOWER_Z
         const BRIDGE_Y = -bCfg.bridgeHeight/2+0.01
@@ -427,11 +439,16 @@ export class Castle extends Model {
     }
 
     update(deltaTime, playerPosition, isPlayerMoving, handleEvent) {
-        this.doors.forEach(door => door.update(deltaTime, playerPosition))
-        this.portals.forEach(portal => portal.update(deltaTime, playerPosition))
+        this.doors.forEach(door => door.update(deltaTime, playerPosition, handleEvent))
+        this.portals.forEach(portal => portal.update(deltaTime, playerPosition, handleEvent))
         
         // refatorar => portal vai receber atualização do pedestal 
         this.pedestal.update(deltaTime, playerPosition, handleEvent)
+    }
+
+    restart() {
+        this.portals.forEach(portal => portal.restart())
+        this.pedestal.restart()
     }
 
     // Cria as 4 torres dos cantos do castelo, posicionadas e rotacionadas.

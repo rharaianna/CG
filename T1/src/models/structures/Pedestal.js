@@ -3,6 +3,7 @@ import { Model } from "../Model.js";
 import { Receptacle } from "./Receptacle.js";
 import { Portal } from "./Portal.js";
 import { KEYS } from "../../entity/key.config.js";
+import { EVENTS } from "../../core/events.enum.js";
 
 export class Pedestal extends Model {
     constructor(scene, x, y, z, material, config = {}) {
@@ -70,7 +71,23 @@ export class Pedestal extends Model {
         this.receptacles.forEach(receptacle => receptacle.update(deltaTime, playerPosition, handleEvent))
         this.active = this.receptacles.every(receptacle => receptacle.active)
     
-        if(this.active)
-            this.portal.setActive()
+        if(this.active) {
+            
+            // se o portal ainda nao tiver ativo
+            if(!this.portal.active) {
+                handleEvent({
+                    type: EVENTS.OPEN_GATE,
+                    body: {}
+                })
+
+                // toca e dps para
+                this.portal.setActive()
+            }
+        }
+    }
+
+    restart() {
+        this.receptacles.forEach(receptacle => receptacle.restart())
+        this.active = false
     }
 }

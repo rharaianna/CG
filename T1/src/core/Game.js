@@ -12,55 +12,68 @@ import { initRenderer } from '../../../libs/util/util.js';
 import { configureShadows } from '../utils/ShadowUtils.js';
 import { Enemy } from '../entity/Enemy.js';
 import { enemiesConfig } from '../entity/enemy.config.js';
-import { State } from './State.js';
+import { GAME_STATES, State } from './State.js';
 import { Tooltip } from './Tooltip.js';
 import { Key } from '../entity/Key.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { EVENTS } from './events.enum.js';
-import { KEYS, KEYS_CONFIG } from '../entity/key.config.js';
-
-
+import { KEYS } from '../entity/key.config.js';
+import { UI } from './UI.js';
+import { AudioManager } from './AudioManager.js';
+import { BEHAVIOR } from '../entity/enemy.enums.js';
 
 const STEPS_PER_FRAME = 3;
-const TIME_TO_SHOOT = 0.2
+const TIME_TO_SHOOT = 0.2;
+
+const CAMERA = { ORBIT: 'orbit', PLAYER: 'player' };
+const LOCK_COOLDOWN_MS = 300;   // tempo que o browser bloqueia re-lock após ESC
+const MAX_LOCK_RETRIES = 3;
 
 export class Game {
     constructor() {
-        
-        this.scene = new THREE.Scene();  
-        this.world = new World(this.scene) 
-        
-        this.ready = false
+
+        this.scene = new THREE.Scene();
+        this.world = new World(this.scene);
+
+        this.ready = false;
         this.renderer = initRenderer('rgba(0, 0, 0, 0.69)', THREE.PCFShadowMap);
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 1.0;
-        this.state = new State();
-        this.lighting()
+        //this.state = new State();
+        //this.lighting()
+
+        this.ui = new UI((ev) => this.handleEvent(ev));
+        this.state = new State(this.ui);
+
+        this.lighting();
 
         this.clock = new THREE.Timer();
         this.clock.connect(document);
 
-        this.playerCamera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-        this.playerCamera.rotation.order = 'YXZ'
-        this.playerCamera.position.set(0, 80, 80)
+        // --- estado de câmera / lock ---
+        this.cameraMode = CAMERA.ORBIT;
+        this.wantsLock = false;
+        this.lockTimer = null;
+        this.lockRetries = 0;
+        this.lastUnlockTime = -Infinity;
+        this.expectingUnlock = false;
+        this.hasStoredDirection = false;
 
-        this.orbitPosition = new THREE.Vector3(0, 80, 80);
-        this.orbitTarget = new THREE.Vector3(0, 0, 0);
-        
-        this.orbitCamera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-        this.orbitCamera.position.copy(this.orbitPosition);
-        
+        this.playerCamera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        this.playerCamera.rotation.order = 'YXZ';
+        this.playerCamera.position.set(0, 80, 80);
+
+        this.orbitTarget = new THREE.Vector3();
+        this.orbitHome = new THREE.Vector3();
+        this.orbitCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
         this.orbitControls = new OrbitControls(this.orbitCamera, this.renderer.domElement);
-        this.orbitControls.target.copy(this.orbitTarget);
 
-        this.orbitControls.enabled = false;
-        this.orbitControls.update();
-
-        this.objects = new Objects3D(this.scene)
+        this.objects = new Objects3D(this.scene);
 
         this.models = {
-            ghost: this.objects.loadGhost(),  
+            ghost: this.objects.loadGhost(),
             tree: this.objects.loadTree(),
+            dolphin: this.objects.loadDolphin(),
 
             crossbow: this.objects.loadCrossbow(),
 
@@ -72,39 +85,33 @@ export class Game {
             autumnTree: this.objects.loadAutumnTree(),
         }
 
-        this.gun = new Gun(this.playerCamera, this.models.crossbow, this.models.arrow); 
-        this.scene.add(this.playerCamera)
+        this.scene.add(this.playerCamera);
 
-        configureShadows(this.gun.object);
-        //this.playerCamera.add(this.gun.object);
+        this.audio = new AudioManager(this.playerCamera);
 
         this.crosshair = document.getElementById('crosshair');
 
         this.worldOctree = new Octree();
         this.worldOctree.fromGraphNode(this.world.collisionEnabledGroup);
 
-        this.player = new Player(this.worldOctree, this.playerCamera, this.world.getInicialPosition())
-        this.pointerControls = new PointerLockControls(
-            this.playerCamera, this.renderer.domElement
-        )
+        this.frameCastle();
 
-        this.enemy1 = this.createEnemy(this.world.castle.frontalTowerMovementArea, enemiesConfig.FLYING_SECOND)
-        this.enemy2 = this.createEnemy(this.world.castle.secondFloorMovementArea, enemiesConfig.WALKING_SECOND)
-        this.enemy3 = this.createEnemy(this.world.castle.towerMovementArea, enemiesConfig.FLYING_FIRST)
-        this.enemy4 = this.createEnemy(this.world.castle.internalBuildingMovementArea, enemiesConfig.WALKING_FIRST)
+        this.player = new Player(this.worldOctree, this.playerCamera, this.world.getInicialPosition(), this.audio);
 
-        this.enemies = [this.enemy1, this.enemy2, this.enemy3, this.enemy4]
-        this.updateEnemiesDayState()
-        //this.enemies = [this.enemy2]
+        this.pointerControls = new PointerLockControls(this.playerCamera, this.renderer.domElement);
+        this.pointerControls.addEventListener('lock', () => this.onPointerLock());
+        this.pointerControls.addEventListener('unlock', () => this.onPointerUnlock());
+        document.addEventListener('pointerlockerror', () => this.onPointerLockError());
 
-        this.canShoot = true;
-        this.timerToShoot = 0
-        this.pointerControlsOn = true
+        this.setupCanvasClick();
 
-        this.bullets = []
-        this.keys = new Set()
-        this.keysEntity = []
+        this.canShoot = false;
+        this.timerToShoot = 0;
 
+        this.bullets = [];
+        this.enemies = [];
+        this.keys = new Set();
+        this.keysEntity = [];
 
         this.fps = 0;
         this.frames = 0;
@@ -113,28 +120,627 @@ export class Game {
         this.tooltip = new Tooltip();
         this.updateTooltip();
 
-        configureShadows(this.scene)
-
+        configureShadows(this.scene);
 
         this.labelRenderer = new CSS2DRenderer();
-
         this.labelRenderer.setSize(window.innerWidth, window.innerHeight);
-
         this.labelRenderer.domElement.style.position = 'absolute';
         this.labelRenderer.domElement.style.top = '0';
         this.labelRenderer.domElement.style.left = '0';
         this.labelRenderer.domElement.style.pointerEvents = 'none';
-
         document.body.appendChild(this.labelRenderer.domElement);
 
+        this.readyToFinish = false;
+
+        this.checkIsReady();
     }
 
-    createEnemy(area, config) {
-        return new Enemy(this.scene, area, {
-            ...config,
-            model: this.models[config.model],
-        })
+    // ------------------------------------------------------------------
+    // Câmera orbital (visão de cima do castelo)
+    // ------------------------------------------------------------------
+
+    frameCastle() {
+        // Se collisionEnabledGroup incluir um chão gigante, o box fica enorme.
+        // Nesse caso use o grupo do castelo ou valores fixos.
+        const box = new THREE.Box3().setFromObject(this.world.collisionEnabledGroup);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        const radius = Math.max(size.x, size.z) * 0.5;
+
+        this.orbitTarget.set(center.x, box.min.y + size.y * 0.25, center.z);
+        this.orbitHome.set(
+            center.x,
+            this.orbitTarget.y + radius * 1.1,   // altura: visão de cima
+            center.z + radius * 1.3              // recuo
+        );
+
+        const c = this.orbitControls;
+        c.enableDamping = true;
+        c.dampingFactor = 0.08;
+        c.minDistance = radius * 0.4;
+        c.maxDistance = radius * 3;
+        c.maxPolarAngle = Math.PI * 0.48;        // não deixa ir para baixo do chão
+        c.autoRotateSpeed = 0.6;
+
+        // para de girar sozinho assim que o usuário mexer
+        c.addEventListener('start', () => { c.autoRotate = false; });
+
+        this.resetOrbitView();
+        c.enabled = true;
     }
+
+    resetOrbitView() {
+        this.orbitCamera.position.copy(this.orbitHome);
+        this.orbitControls.target.copy(this.orbitTarget);
+        this.orbitControls.autoRotate = true;
+        this.orbitControls.update();
+    }
+
+    // ------------------------------------------------------------------
+    // Clique na tela (distingue clique de arrasto)
+    // ------------------------------------------------------------------
+
+    setupCanvasClick() {
+        const el = this.renderer.domElement;
+        let down = null;
+
+        el.addEventListener('pointerdown', (e) => {
+            if (e.button === 0) down = { x: e.clientX, y: e.clientY, t: performance.now() };
+        });
+
+        el.addEventListener('pointerup', (e) => {
+            if (!down || e.button !== 0) return;
+            const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+            const elapsed = performance.now() - down.t;
+            down = null;
+
+            if (moved < 6 && elapsed < 400) this.onCanvasClick();
+        });
+    }
+
+    onCanvasClick() {
+        const s = this.state.current;
+
+        if (s === GAME_STATES.START ||
+            (s === GAME_STATES.PLAYING && this.cameraMode === CAMERA.ORBIT)) {
+            this.enterPlayerMode();
+        } else if (s === GAME_STATES.PAUSED) {
+            this.resume();
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Pointer lock
+    // ------------------------------------------------------------------
+
+    requestLock() {
+        this.wantsLock = true;
+        this.lockRetries = 0;
+        this.scheduleLock();
+    }
+
+    scheduleLock(extraDelay = 0) {
+        clearTimeout(this.lockTimer);
+
+        // espera o cooldown do browser após o último unlock feito pelo usuário (ESC).
+        // O gesto do clique continua válido por ~5s, então o delay é seguro.
+        const sinceUnlock = performance.now() - this.lastUnlockTime;
+        const wait = Math.max(0, LOCK_COOLDOWN_MS - sinceUnlock) + extraDelay;
+
+        this.lockTimer = setTimeout(() => {
+            if (!this.wantsLock || this.pointerControls.isLocked) return;
+            this.pointerControls.lock();
+        }, wait);
+    }
+
+    cancelLockRequest() {
+        this.wantsLock = false;
+        clearTimeout(this.lockTimer);
+    }
+
+    // unlock feito pelo código (troca de câmera, morte, restart): não gera cooldown
+    releaseLock() {
+        if (!this.pointerControls.isLocked) return;
+        this.expectingUnlock = true;
+        this.pointerControls.unlock();
+    }
+
+    onPointerLock() {
+        this.wantsLock = false;
+        this.lockRetries = 0;
+
+        // segurança: se o lock chegou mas não queremos mais o player
+        if (this.cameraMode !== CAMERA.PLAYER) {
+            this.releaseLock();
+            return;
+        }
+
+        const s = this.state.current;
+        if (s === GAME_STATES.START || s === GAME_STATES.PAUSED) {
+            this.state.change(GAME_STATES.PLAYING);
+        }
+    }
+
+    onPointerUnlock() {
+        if (this.expectingUnlock) {
+            this.expectingUnlock = false;
+        } else {
+            this.lastUnlockTime = performance.now();
+        }
+
+        // só pausa se o unlock NÃO foi intencional
+        // (troca de câmera, morte e restart mudam cameraMode/state antes de dar unlock)
+        if (this.state.current === GAME_STATES.PLAYING &&
+            this.cameraMode === CAMERA.PLAYER) {
+            this.state.change(GAME_STATES.PAUSED);
+        }
+    }
+
+    onPointerLockError() {
+        if (!this.wantsLock) return;
+
+        if (this.lockRetries < MAX_LOCK_RETRIES) {
+            this.lockRetries++;
+            this.scheduleLock(300);
+            return;
+        }
+
+        // desistiu: não deixa o jogo travado sem câmera
+        this.cancelLockRequest();
+        const s = this.state.current;
+        if (s === GAME_STATES.START || s === GAME_STATES.PLAYING) {
+            this.enterOrbitMode();
+        }
+        // em PAUSED continua pausado e o botão Continuar tenta de novo
+    }
+
+    // ------------------------------------------------------------------
+    // Modos de câmera
+    // ------------------------------------------------------------------
+
+    setPlayerView(active) {
+        this.canShoot = active;
+        this.timerToShoot = 0;
+        //this.gun.object.visible = active;
+        this.crosshair.style.display = active ? '' : 'none';
+    }
+
+    enterPlayerMode() {
+        if (!this.ready) return;
+
+        this.cameraMode = CAMERA.PLAYER;
+        this.orbitControls.enabled = false;
+        this.orbitControls.autoRotate = false;
+
+        if (this.hasStoredDirection) {
+            this.player.physics.restorePlayerDirection(this.playerCamera);
+        }
+
+        this.setPlayerView(true);
+        this.requestLock();
+    }
+
+    enterOrbitMode({ reset = false } = {}) {
+        this.cancelLockRequest();
+
+        if (this.state.current === GAME_STATES.PLAYING && this.player) {
+            this.player.physics.storePlayerDirection(this.playerCamera);
+            this.hasStoredDirection = true;
+        }
+
+        this.cameraMode = CAMERA.ORBIT;   // ANTES do unlock, para o handler ignorar
+        this.releaseLock();
+
+        if (reset) this.resetOrbitView();
+        this.orbitControls.enabled = true;
+        this.orbitControls.update();
+
+        if (this.gun) this.setPlayerView(false);
+    }
+
+    toggleCamera() {
+        if (this.state.current !== GAME_STATES.PLAYING) return;
+
+        this.cameraMode === CAMERA.PLAYER
+            ? this.enterOrbitMode()
+            : this.enterPlayerMode();
+    }
+
+    getActiveCamera() {
+        return this.cameraMode === CAMERA.PLAYER ? this.playerCamera : this.orbitCamera;
+    }
+
+    resize() {
+        const w = window.innerWidth, h = window.innerHeight;
+        for (const cam of [this.playerCamera, this.orbitCamera]) {
+            cam.aspect = w / h;
+            cam.updateProjectionMatrix();
+        }
+        this.renderer.setSize(w, h);
+        this.labelRenderer.setSize(w, h);
+    }
+
+    // ------------------------------------------------------------------
+    // Inicialização
+    // ------------------------------------------------------------------
+
+    createEnemies() {
+
+        this.enemy1 = this.createEnemy(
+            this.world.castle.frontalTowerMovementArea,
+            enemiesConfig.FLYING_SECOND
+        );
+
+        this.enemy2 = this.createEnemy(
+            this.world.castle.secondFloorMovementArea,
+            enemiesConfig.WALKING_SECOND
+        );
+
+        this.enemy3 = this.createEnemy(
+            this.world.castle.towerMovementArea,
+            enemiesConfig.FLYING_FIRST
+        );
+
+        this.enemy4 = this.createEnemy(
+            this.world.castle.internalBuildingMovementArea,
+            enemiesConfig.WALKING_FIRST
+        );
+        
+        this.enemy5 = this.createEnemy(
+            this.world.castle.waterMovementArea,
+            enemiesConfig.WATER_ENEMY
+        );
+
+        this.enemy5.sound = this.audio.createPositional(
+            'symphony',
+            this.enemy5.body
+        );
+
+        console.log(
+            this.audio.sounds["symphony"]
+        );
+        console.log(this.enemy5.sound);
+
+
+        this.enemies = [
+            this.enemy1,
+            this.enemy2,
+            this.enemy3,
+            this.enemy4,
+            this.enemy5,
+        ];
+
+        this.updateEnemiesDayState();
+    }
+
+    async loadAllAudios() {
+
+        await Promise.all([
+
+            this.audio.load(
+                'open_door',
+                'src/assets/sounds/door.mp3',
+                false,
+                1,
+                [
+                    [7, 8],
+                    [12, 14],
+                    [1, 3],
+                ]
+            ),
+    
+            this.audio.load(
+                'close_door',
+                'src/assets/sounds/door.mp3',
+                false,
+                1,
+                [
+                    [4, 5.5],
+                    [10, 11.5],
+                    [17, 18],
+                ]
+            ),
+    
+            this.audio.load(
+                'ending',
+                'src/assets/sounds/ending.mp3',
+                true,
+                0.5,
+            ),
+    
+            this.audio.load(
+                'pedestal_active',
+                'src/assets/sounds/besta_load.mp3',
+                true,
+                1,
+                [
+                    [17, 40]
+                ]
+            ),
+    
+            this.audio.load(
+                'tree_damage',
+                'src/assets/sounds/tree_damage.mp3',
+                false,
+                0.8,
+                [
+                    [0.5, 1]
+                ]
+            ),
+    
+            this.audio.load(
+                'player_damage',
+                'src/assets/sounds/real_player_damage.mp3',
+                //'src/assets/sounds/player_damage.mp3',
+                false,
+                0.8,
+            ),
+    
+            this.audio.load(
+                'tree_dead',
+                'src/assets/sounds/tree_dead.mp3',
+                false,
+                0.5,
+                [
+                    [3, 5]
+                ]
+            ),
+    
+            this.audio.load(
+                'ghost_damage',
+                'src/assets/sounds/ghost_damage.mp3',
+                false,
+                0.5,
+                [
+                    [1, 1.5]
+                ]
+            ),
+    
+            this.audio.load(
+                'ghost_dead',
+                'src/assets/sounds/ghost.mp3',
+                false,
+                0.5,
+            ),
+    
+            this.audio.load(
+                'key_collected',
+                'src/assets/sounds/key_collected.mp3',
+                false,
+                1,
+            ),
+    
+            this.audio.load(
+                'key_floating',
+                'src/assets/sounds/key_floating.mp3',
+                true,
+                0.3,
+                [
+                    [3, 14],
+                ],
+                5,
+                10
+            ),
+    
+            this.audio.load(
+                'key_on_pedestal',
+                'src/assets/sounds/key_on_pedestal.mp3',
+                true,
+                0.3,
+                [
+                    [4, 1],
+                ],
+                5,
+                10
+            ),
+    
+            this.audio.load(
+                'key_putted',
+                'src/assets/sounds/key_putted.mp3',
+                false,
+                0.2,
+            ),
+            
+            this.audio.load(
+                'symphony',
+                'src/assets/sounds/symphony.mp3',
+                true,
+                2,
+                [
+                    [201, 238]
+                ],
+                5,
+                5
+            ),
+    
+            this.audio.load(
+                'open_gate',
+                'src/assets/sounds/open_gate.mp3',
+                false,
+                0.3,
+                [
+                    [1, 7]
+                ]
+            ),
+    
+            this.audio.load(
+                'shoot',
+                'src/assets/sounds/besta_shoot.mp3',
+                true,
+                0.3,
+                [
+                    [0, 0.8],
+                    [0.8, 1]
+                ]
+            ),
+    
+            this.audio.load(
+                'load_besta',
+                'src/assets/sounds/besta_load.mp3',
+                true,
+                1,
+            ),
+    
+            this.audio.load(
+                'walking',
+                'src/assets/sounds/walking.mp3',
+                false,
+                0.4,
+                [
+                    [1.5, 2],
+                    [4, 4.5],
+                    [5.5, 6],
+                    //[6.5, 7],
+                    [8, 8.5],
+                    [10, 10.5],
+                ]
+            ),
+        ])
+    }
+
+    async checkIsReady() {
+
+        try {
+            
+            const entries = Object.entries(this.models);
+
+            const loadedModels = await Promise.all(
+                entries.map(async ([name, promise]) => [
+                    name,
+                    await promise
+                ])
+            );
+
+            this.models = Object.fromEntries(loadedModels);
+
+            this.gun = new Gun(
+                this.playerCamera,
+                this.models.crossbow,
+                this.models.arrow
+            );
+
+            //this.playerCamera.add(this.gun.object);
+
+            //configureShadows(this.gun.object);
+
+            this.setPlayerView(false);   // arma e mira escondidas na vista aérea
+            
+            await this.loadAllAudios();
+
+            this.createEnemies();
+
+
+            this.ready = true;
+
+            // loop sempre ligado: a câmera orbital precisa aparecer no START
+            this.renderer.setAnimationLoop(() => this.render());
+
+            this.state.change(GAME_STATES.START);
+
+        } catch (error) {
+            console.error("Erro ao inicializar modelos:", error);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Estados do jogo
+    // ------------------------------------------------------------------
+
+    start() {
+        this.enterPlayerMode();
+    }
+
+    player_killed() {
+        this.cancelLockRequest();
+        this.state.change(GAME_STATES.DEAD);   // estado ANTES do unlock
+        this.releaseLock();
+    }
+
+    pause() {
+        if (this.state.current !== GAME_STATES.PLAYING) return;
+
+        if (this.pointerControls.isLocked) {
+            this.pointerControls.unlock();      // o evento 'unlock' faz a transição
+        } else {
+            this.cancelLockRequest();
+            this.state.change(GAME_STATES.PAUSED);
+        }
+    }
+
+    resume() {
+        if (this.state.current !== GAME_STATES.PAUSED) return;
+
+        this.cameraMode = CAMERA.PLAYER;
+        this.requestLock();                     // o evento 'lock' volta para PLAYING
+    }
+
+    ending() {
+        if (!this.readyToFinish)
+            return;
+
+        this.state.change(GAME_STATES.END);
+
+        this.audio.play("ending", {
+            pitch: 0.8,
+        });
+    }
+
+    restart() {
+        // 1. Para os controles e áudios
+        this.cancelLockRequest();
+        this.audio.clear();
+
+        // 2. Remove as chaves que ainda estão no cenário
+        this.keysEntity.forEach(key => {
+            this.audio.stopPositional(key.sound);
+            key.destroy();
+        });
+
+        this.keysEntity = [];
+        this.keys.clear();
+
+        // 3. Remove os projéteis
+        this.bullets.forEach(bullet => bullet.destroy());
+        this.bullets = [];
+
+        // 4. Remove os inimigos antigos
+        this.enemies.forEach(enemy => enemy.destroy());
+        this.enemies = [];
+
+        // 5. Reinicia o jogador
+        this.player.restart();
+
+        // 6. Reinicia o mundo, incluindo pedestal e portal
+        this.world.restart();
+
+        // 7. Restaura configurações da partida
+        this.state.isDay = true;
+
+        // 8. Recria os inimigos
+        this.createEnemies();
+
+        this.lighting();
+
+        this.readyToFinish = false;
+
+        // 9. Reseta temporizadores
+        this.clock.reset();
+
+        this.updateKeys();
+        this.updateTooltip();
+
+        // 10. Volta para a vista aérea girando e para a tela inicial
+        this.hasStoredDirection = false;
+        this.enterOrbitMode({ reset: true });
+        this.canShoot = false;
+        this.timerToShoot = 0;
+
+        this.state.change(GAME_STATES.START);
+    }
+
+    // ------------------------------------------------------------------
+    // Iluminação
+    // ------------------------------------------------------------------
 
     lighting() {
 
@@ -155,12 +761,11 @@ export class Game {
             //tamanho da textura da sombra (largura × altura em pixels). Mais pixels = sombra mais nítida
             //tem que ter proporção similar ao frustum
             this.dirLight.shadow.mapSize.set(2048, 4096);
-            
 
             //tem direção, não posição real. A direção é o vetor que vai de position até target
             const cx = 0, cz = 40;
             this.dirLight.target.position.set(cx, 0, cz);
-            this.dirLight.position.set(cx+3, 50, cz + 15);
+            this.dirLight.position.set(cx + 3, 50, cz + 15);
             this.scene.add(this.dirLight.target);
 
             //Frustum da câmera, É o tamanho do retângulo (em unidades do mundo) que recebe sombra, medido a partir do centro da câmera.
@@ -184,7 +789,7 @@ export class Game {
             this.dirLight.shadow.radius = 2.5;
 
             this.scene.add(this.dirLight);
-            
+
             //Camera p debugar a luz
             //this.scene.add(new THREE.CameraHelper(this.dirLight.shadow.camera));
         }
@@ -206,8 +811,8 @@ export class Game {
     }
 
     updateEnemiesDayState() {
-        const enemiesEnabled = !this.state.isDay
-        this.enemies.forEach(enemy => enemy.setEnabled(enemiesEnabled))
+        const enemiesEnabled = !this.state.isDay;
+        this.enemies.forEach(enemy => enemy.setEnabled(enemiesEnabled));
     }
 
     start(){
@@ -227,25 +832,43 @@ export class Game {
     togglePlayerControl() {
         this.pointerControlsOn = !this.pointerControlsOn
     }
+    // ------------------------------------------------------------------
+    // Loop
+    // ------------------------------------------------------------------
 
     render() {
+        if (!this.ready) return;
+
         this.update();
-        this.renderer.render(this.scene, this.getActiveCamera());
-        this.labelRenderer.render(this.scene, this.getActiveCamera());
+
+        const cam = this.getActiveCamera();
+        this.renderer.render(this.scene, cam);
+        this.labelRenderer.render(this.scene, cam);
     }
 
     updateTooltip() {
-        this.tooltip.updateText(`${this.fps} FPS - ${this.keys.size}`)
+        this.tooltip.update({
+            fps: this.fps,
+            life: this.player.life
+        });
     }
 
     updateKeys() {
-        this.tooltip.updateKeys(Array.from(this.keys))
+        this.tooltip.updateKeys(Array.from(this.keys));
     }
 
     update() {
+
+        // o clock roda sempre, assim o delta não "pula" depois de uma pausa
         this.clock.update();
         const deltaTime = Math.min(0.05, this.clock.getDelta());
-        
+
+        // damping/autoRotate funcionam mesmo no START
+        this.updateOrbitControls();
+
+        // para o jogo se não estiver no estado de jogando
+        if (this.state.current !== GAME_STATES.PLAYING) return;
+
         this.frames++;
         this.fpsTimer += deltaTime;
 
@@ -256,41 +879,38 @@ export class Game {
             this.fpsTimer = 0;
         }
 
-        // regarga do tiro aqui
-        if (!this.canShoot && this.pointerControlsOn) {
-            this.timerToShoot += deltaTime
+        const inPlayerView = this.cameraMode === CAMERA.PLAYER;
+
+        // recarga do tiro (só na câmera do jogador)
+        if (inPlayerView && !this.canShoot) {
+            this.timerToShoot += deltaTime;
             if (this.timerToShoot >= TIME_TO_SHOOT) {
-                this.canShoot = true
-                this.timerToShoot = 0
+                this.canShoot = true;
+                this.timerToShoot = 0;
+                this.audio.play("load_besta", {
+                    pitch: 1.3,
+                });
             }
         }
 
         this.gun.update();
-        this.gun.setArrowVisible(this.canShoot && this.pointerControlsOn)
-        
+        this.gun.setArrowVisible(this.canShoot && inPlayerView);
+
         this.updateTooltip();
-        // so se tiver na camera correta
-        this.updatePlayer(deltaTime)
-        this.updateOrbitControls()
+        this.updatePlayer(deltaTime);
 
         // cuida de atualizar todos os casos do mundo
-        // e interações so se o jogador tiver se movendo
-        this.world.update(deltaTime, this.player.getPosition(), this.player.isMoving, (event) => this.handleEvent(event))
+        this.world.update(deltaTime, this.player.getPosition(), this.player.isMoving, (event) => this.handleEvent(event));
 
-        // atualiza a movimentação e detecção só se o jogador 
-        // tiver se movendo
-        this.updateEnemies(deltaTime)
-        this.updateKeysEntities(deltaTime)
-    
-        // so se tiver balas ativas
-        this.updateBullets(deltaTime)
-    };
+        this.updateEnemies(deltaTime, (event) => this.handleEvent(event));
+        this.updateKeysEntities(deltaTime);
+
+        this.updateBullets(deltaTime);
+    }
 
     updatePlayer(deltaTime) {
 
-        if(!this.pointerControlsOn || !this.pointerControls.isLocked) {
-            return
-        }
+        if (this.cameraMode !== CAMERA.PLAYER || !this.pointerControls.isLocked) return;
 
         const physicsDelta = deltaTime / STEPS_PER_FRAME;
 
@@ -300,11 +920,11 @@ export class Game {
     }
 
     updateOrbitControls() {
-        if(this.orbitControls.enabled)
+        if (this.orbitControls.enabled)
             this.orbitControls.update();
     }
 
-    updateEnemies(deltaTime) {
+    updateEnemies(deltaTime, handleEvent) {
 
         if (!this.enemies.length) return;
 
@@ -314,14 +934,14 @@ export class Game {
             enemy.update(
                 deltaTime,
                 this.player.getPosition(),
-                this.player.isMoving
+                this.player.isMoving,
+                handleEvent
             );
 
             if (!enemy.alive) {
                 this.enemies.splice(i, 1);
             }
         }
-
     }
 
     updateKeysEntities(deltaTime) {
@@ -337,16 +957,26 @@ export class Game {
                 this.player.isMoving
             );
 
-            // so adiciono a chave quando ela for coletada!!
+            // só adiciono a chave quando ela for coletada!!
             if (!key.alive) {
-                this.keys.add(key.getKey())
-                this.updateKeys()
+                this.keys.add(key.getKey());
+
+                this.audio.play("key_collected", {
+                    pitch: 1,
+                    fadeIn: 0.5,
+                    fadeOut: 0.5
+                });
+
+                this.audio.stopPositional(key.sound);
+
+                this.updateKeys();
                 this.keysEntity.splice(i, 1);
             }
         }
     }
 
     updateBullets(deltaTime) {
+
         if (!this.bullets.length) return;
 
         const physicsDelta = deltaTime / STEPS_PER_FRAME;
@@ -365,197 +995,355 @@ export class Game {
         }
     }
 
-    getActiveCamera() {
-
-        if (this.pointerControlsOn) {
-            return this.playerCamera;
-        }
-
-        return this.orbitCamera;
-    }
-    
-    toggleCamera() {
-        if(!this.ready) return
-
-        this.pointerControlsOn = !this.pointerControlsOn;
-
-        if (this.pointerControlsOn) {
-            this.enablePlayerCamera()
-        } else {
-           this.enableOrbitCamera()
-        }
-    }
-
-    enablePlayerCamera() {
-        // camera do jogador
-        this.pointerControls.lock();
-        this.orbitControls.enabled = false;
-
-        this.player.physics.restorePlayerDirection(
-            this.playerCamera
-        );
-
-        // Interface
-        this.canShoot = true;
-        this.gun.object.visible = true;
-        this.crosshair.style.display = '';
-    }
-
-    enableOrbitCamera() {
-
-        // camera orbital
-        this.player.physics.storePlayerDirection(
-            this.playerCamera
-        );
-
-        this.pointerControls.unlock();
-
-        this.orbitCamera.position.copy(this.orbitPosition);
-        this.orbitControls.target.copy(this.orbitTarget);
-
-        this.orbitControls.enabled = true;
-        this.orbitControls.update();
-
-        this.canShoot = false;
-        this.gun.object.visible = false;
-        this.crosshair.style.display = 'none';
-    }
+    // ------------------------------------------------------------------
+    // Combate
+    // ------------------------------------------------------------------
 
     onBulletHitEnemy(bullet, enemy) {
-        const killed = enemy.onHit(bullet.damage)
-        bullet.destroy()
 
-        const key = enemy.getKey()
-        const position = enemy.getPosition()
+        // cuida dos sons específicos de cada inimigo
+        const { behavior } = enemy;
+
+        const killed = enemy.onHit(bullet.damage);
+        bullet.destroy();
+
+        const key = enemy.getKey();
+        const position = enemy.getPosition();
 
         const config = {
             key,
             position
-        }
+        };
 
         if (killed) {
-            this.spawnKey(config)
+            this.spawnKey(config);
+
+            if (behavior == BEHAVIOR.FLYING)
+                this.audio.play("ghost_dead", {
+                    pitch: 0.8,
+                    fadeIn: 0.5,
+                    fadeOut: 0.5
+                });
+
+            else if (behavior == BEHAVIOR.WALKING)
+                this.audio.play("tree_dead", {
+                    pitch: 1.5,
+                    fadeIn: 0.5,
+                    fadeOut: 0.5
+                });
+
+        } else {
+
+            // toca sons de dano
+            if (behavior == BEHAVIOR.FLYING)
+                this.audio.play("ghost_damage", {
+                    pitch: 1.3,
+                    fadeIn: 0.5,
+                    fadeOut: 0.5
+                });
+
+            else if (behavior == BEHAVIOR.WALKING)
+                this.audio.play("tree_damage", {
+                    pitch: 1.5,
+                    fadeIn: 0.5,
+                    fadeOut: 0.5
+                });
         }
     }
 
     findClosestEnemyHit(ray, maxDistance) {
-        let closest = null
-        let closestDist = Infinity
+        let closest = null;
+        let closestDist = Infinity;
 
-        const hitPoint = new THREE.Vector3()
+        const hitPoint = new THREE.Vector3();
 
-        // verifica para cada inimigo se tem algum inimigo que foi atingido nesse frame
+        // verifica se algum inimigo foi atingido nesse frame
         for (const enemy of this.enemies) {
             if (!enemy.enabled)
-                continue
-            
+                continue;
+
             if (enemy.life <= 0)
-                continue
+                continue;
 
-            if (!ray.intersectBox(enemy.hitbox, hitPoint)) 
-                continue
+            if (!ray.intersectBox(enemy.hitbox, hitPoint))
+                continue;
 
-            const distanceToEnemy = ray.origin.distanceTo(hitPoint)
+            const distanceToEnemy = ray.origin.distanceTo(hitPoint);
 
             if (distanceToEnemy <= maxDistance && distanceToEnemy < closestDist) {
-                closestDist = distanceToEnemy
-                closest = enemy
+                closestDist = distanceToEnemy;
+                closest = enemy;
             }
         }
 
-        return { 
-            enemy: closest, 
-            distanceToEnemy: closestDist 
-        }
+        return {
+            enemy: closest,
+            distanceToEnemy: closestDist
+        };
     }
 
     resolveBulletCollision(bullet) {
         // se a bala já morreu por distância, não testa nada
-        if (!bullet.alive) 
-            return
+        if (!bullet.alive)
+            return;
 
-        // pego o raio e a distancia percorrida em relação ao último frame
-        const { ray, distance } = bullet.getSweep()
+        // pego o raio e a distância percorrida em relação ao último frame
+        const { ray, distance } = bullet.getSweep();
 
-        if (distance === 0) 
-            return
+        if (distance === 0)
+            return;
 
-        // ve se a distancia que o raio intersepta a parede é menor ou igual 
+        // vê se a distância em que o raio intercepta a parede é menor ou igual
         // à que ele percorreu
-        const wall = this.worldOctree.rayIntersect(ray)
-        let distanceToWall = Infinity
+        const wall = this.worldOctree.rayIntersect(ray);
+        let distanceToWall = Infinity;
 
-        if(wall && wall?.distance <= distance) {
-            distanceToWall = wall.distance
+        if (wall && wall?.distance <= distance) {
+            distanceToWall = wall.distance;
         }
 
-        // ve se atingiu inimigo com a distancia que o ray percorreu
-        const { enemy, distanceToEnemy } = this.findClosestEnemyHit(ray, distance)
+        // bala do jogador
+        if (bullet.entityOrigin != "ENEMY") {
 
-        // inimigo tava na frente da parede 
-        if (enemy && distanceToEnemy < distanceToWall) {
-            this.onBulletHitEnemy(bullet, enemy)   
-        } 
-        
-        // bateu na parede
-        else if (distanceToWall !== Infinity) {
-            bullet.destroy()                       
+            const { enemy, distanceToEnemy } = this.findClosestEnemyHit(ray, distance);
+
+            // inimigo estava na frente da parede
+            if (enemy && distanceToEnemy < distanceToWall) {
+                this.onBulletHitEnemy(bullet, enemy);
+            }
+            // bateu na parede
+            else if (distanceToWall !== Infinity) {
+                bullet.destroy();
+            }
         }
+        // bala do inimigo
+        else {
+
+            const distanceToPlayer = this.findPlayerHit(ray, distance);
+
+            if (distanceToPlayer !== null && distanceToPlayer < distanceToWall) {
+                this.onBulletHitPlayer(bullet);
+            }
+            else if (distanceToWall !== Infinity) {
+                bullet.destroy();
+            }
+        }
+    }
+
+    findPlayerHit(ray, maxDistance) {
+
+        const capsule = this.player.physics.playerCollider;
+        const closestRay = new THREE.Vector3();
+        const closestSegment = new THREE.Vector3();
+
+        const distanceSq = ray.distanceSqToSegment(
+            capsule.start,
+            capsule.end,
+            closestRay,
+            closestSegment
+        );
+
+        // Não houve interseção com o volume da Capsule
+        if (distanceSq > capsule.radius * capsule.radius) {
+            return null;
+        }
+
+        // Distância entre a origem do raio e o ponto mais próximo
+        const distance = ray.origin.distanceTo(closestRay);
+
+        if (distance > maxDistance) return null;
+
+        return distance;
+    }
+
+    onBulletHitPlayer(bullet) {
+        bullet.destroy();
+        this.playerTakeDamage();
     }
 
     shoot() {
-        if(!this.ready) return
+        if (!this.ready) return;
+        if (this.state.current !== GAME_STATES.PLAYING) return;
+        if (this.cameraMode !== CAMERA.PLAYER) return;
+        if (!this.pointerControls.isLocked) return;
+        if (!this.canShoot) return;
 
-        if(this.canShoot && this.pointerControlsOn) {
-            this.pointerControls.lock()
-            this.gun.shoot(this.scene, this.playerCamera, this.bullets, this.worldOctree)
-        }
-        
-        // fica falso até completar os segundos entre tiros
+        this.gun.shoot(
+            this.scene,
+            this.playerCamera,
+            this.bullets,
+            this.worldOctree
+        );
+
+        this.audio.play('shoot');
+
         this.canShoot = false;
-        this.timerToShoot = 0
-        
-        // // tempo necessário para liberar o tiro
-        // const TIME_NEEDED_TO_SHOOT = 0.5; 
-        
-        // if(this.timerToShoot >= TIME_NEEDED_TO_SHOOT) {
-        //     this.canShoot = true
-        //     this.timerToShoot = 0
-        //     this.gun.restArrow.visible = true
-        // }
-        
+        this.timerToShoot = 0;
     }
 
+    playerTakeDamage() {
+
+        if (this.state.isInvincible)
+            return;
+
+        const damage = 1;
+
+        this.player.life -= damage;
+
+        this.audio.play("player_damage", {
+            pitch: ((this.player.life + 5) / 5)
+        });
+
+        if (this.player.life <= 0) {
+            this.player_killed();
+        }
+    }
+
+    // chamada para quando a chave é spawnada no ambiente depois da morte
+    // do inimigo
     spawnKey(config) {
+        const key = new Key(this.scene, config);
 
-        const key = new Key(this.scene, config)
-        this.keysEntity.push(key)
+        key.sound = this.audio.createPositional(
+            'key_floating',
+            key.mesh
+        );
+
+        this.keysEntity.push(key);
     }
 
-    // função para a gente poder organizar melhor os eventos do jogo
-    // criado pra tratar caso do receptaculo consumir as chaves
+    // ------------------------------------------------------------------
+    // Eventos
+    // ------------------------------------------------------------------
+
+    // função para organizar melhor os eventos do jogo
+    // criado pra tratar caso do receptáculo consumir as chaves
     handleEvent(event) {
         
-        const { type, body } = event
-        // console.log(event);
+        const { type, body } = event;
 
-        // identifica cada caso e retorna para onde a função foi chamada
-        switch(type) {
+        switch (type) {
             case EVENTS.CONSUME_KEY:
-                return this.handleConsumeKey(body)
+                return this.handleConsumeKey(body);
 
+            case EVENTS.ENEMY_SHOOT:
+                this.handleEnemyShoot(body);
+                break;
+
+            case EVENTS.SPAWN_KEY_ENTITY:
+                return this.handleSpawnKeyEntity(body);
+
+            case EVENTS.OPEN_GATE:
+                return this.handleOpenGate(body);
+            
+                case EVENTS.SWITCH_DOOR:
+                return this.handleSwitchDoor(body);
+
+            case EVENTS.START_GAME:
+                this.start();
+                break;
+
+            case EVENTS.RESUME_GAME:
+                this.resume();
+                break;
+
+            case EVENTS.END_GAME:
+                this.ending();
+                break;
+
+            case EVENTS.RESTART_GAME:
+                this.restart();
+                break;
+
+            default:
+                alert("Evento desconhecido disparado!");
+                break;
         }
     }
 
     handleConsumeKey(body) {
-        const { key } = body 
+        const { key } = body;
 
         // remove a chave e retorna se deu certo
-        if(this.keys.has(key)) {
-            this.keys.delete(key)
-            this.updateKeys()
-            return true
-        } else return false
+        if (this.keys.has(key)) {
+            this.keys.delete(key);
+            this.updateKeys();
+            return true;
+        }
+
+        return false;
+    }
+
+    handleEnemyShoot(body) {
+
+        // não faz sentido atirar nesse modo
+        if (this.state.isInvincible)
+            return;
+
+        const { bullet } = body;
+
+        bullet.mesh.visible = true;
+        this.bullets.push(bullet);
+    }
+
+    handleSpawnKeyEntity(body) {
+
+        const { key } = body;
+
+        if (!key) return false;
+
+        // Evita adicionar a mesma entidade duas vezes
+        if (this.keysEntity.includes(key))
+            return false;
+
+        // Configura o áudio posicional
+        key.sound = this.audio.createPositional(
+            'key_on_pedestal',
+            key.mesh
+        );
+
+        this.keysEntity.push(key);
+
+        this.audio.play("key_putted", {
+            pitch: 0.8,
+            fadeIn: 0.5,
+            fadeOut: 1.5,
+        });
+
+        return true;
+    }
+
+    handleOpenGate(body) {
+
+        this.audio.play("open_gate", {
+            pitch: 0.7,
+            fadeIn: 0.5,
+            fadeOut: 2
+        });
+
+        this.readyToFinish = true;
+    }
+
+    handleSwitchDoor(body) {
+        const { open } = body
+
+        if(open) {
+            this.audio.stop("close_door")
+            this.audio.play("open_door", {
+                pitch: 0.7,
+                fadeIn: 0.5,
+                fadeOut: 0.5
+            })
+        }
+        else {
+            
+            this.audio.stop("open_door")
+            this.audio.play("close_door", {
+                pitch: 0.7,
+                fadeIn: 0.5,
+                fadeOut: 0.5
+            })
+        }
     }
 
     collectAllKeys() {
@@ -566,8 +1354,15 @@ export class Game {
         this.updateKeys();
     }
 
-    checkModelsLoading() {
-        return Object.values(this.models).every(model => model.loaded)
+    createEnemy(area, config) {
+        return new Enemy(this.scene, area, {
+            ...config,
+            model: this.models[config.model],
+            bulletModel: this.models.crossbow,
+        });
     }
 
+    toggleInvincibleMode() {
+        this.state.isInvincible = !this.state.isInvincible;
+    }
 }

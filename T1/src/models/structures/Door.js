@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { Model } from "../Model.js";
 import { createArchDoorLeafGeometry } from "../../utils/ArchGeometry.js";
+import { EVENTS } from "../../core/events.enum.js";
 
 export class Door extends Model {
     constructor(x, y, z, material, config) {
@@ -39,12 +40,14 @@ export class Door extends Model {
         this.isOpen = open;
     }
 
-    update(deltaTime, playerPosition) {
+    update(deltaTime, playerPosition, handleEvent) {
 
         const nearDoor = playerPosition.distanceTo(this.object.position) <= this.interactionDistance;
 
         if (nearDoor !== this.isOpen) {
             this.toggleDoor(nearDoor);
+
+            handleEvent({ type: EVENTS.SWITCH_DOOR, body: { open: this.isOpen }})
         }
 
         let animationSpeed = 2

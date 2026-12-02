@@ -6,7 +6,7 @@ export class Key extends Entity {
     constructor(scene, config) {
         super(scene)
 
-        const { key, position, collectible = true, radius = 0.2, floatHeight = 1 } = config;
+        const { key, position, collectible = true, radius = 0.2, floatHeight = 1, floorY, floating = false } = config;
   
         this.key = key
         this.color = KEYS_CONFIG[key].color
@@ -35,7 +35,7 @@ export class Key extends Entity {
         this.position = position.clone();
         this.sphere.position.copy(this.position);
         
-        this.collectible = true
+        this.collectible = collectible
         this.alive = true;
         this.mesh.add(this.sphere);
         
@@ -53,6 +53,12 @@ export class Key extends Entity {
         if(this.collectible && isPlayerMoving && this.detectPlayer(deltaTime, playerPosition, minDistance)) {
             this.destroy()
             return
+        }
+
+        // se nasceu flutuando, apenas oscila
+        if (this.floating && this.floorY !== undefined) {
+            this.animateFloating(deltaTime, this.floorY);
+            return;
         }
 
         const gravity = 0.98 * 0.9;

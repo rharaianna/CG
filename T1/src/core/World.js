@@ -88,4 +88,8 @@ export class World {
     getInicialPosition() {
         return new THREE.Vector3(0, this.FLOOR_Y, 0)
     }
+
+    restart() {
+        this.castle.restart()
+    }
 }
