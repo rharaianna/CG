@@ -147,22 +147,24 @@ export class AudioManager {
     createPositional(name, object) {
         const data = this.sounds[name];
 
+        if (!data || !data.sound.buffer) {
+            console.warn(`Áudio não disponível: ${name}`);
+            return null;
+        }
 
-        console.log('Data:', data);
-        console.log('Sound:', data?.sound);
-        console.log('Buffer:', data?.sound?.buffer);
-        console.log('Buffer carregado:', data?.sound?.isPlaying);
-
-        if (!data || !data.sound.buffer) return null;
+        if (!object || typeof object.add !== 'function') {
+            console.error(`Objeto inválido para áudio posicional: ${name}`);
+            return null;
+        }
 
         const { sound, ranges, loop } = data;
 
         const positional = new THREE.PositionalAudio(this.listener);
 
-        positional.setRefDistance(5);
+        positional.setRefDistance(data.refDistance);
         positional.setRolloffFactor(2);
-        positional.setDistanceModel('exponencial');
-        positional.setMaxDistance(30);
+        positional.setDistanceModel('exponential');
+        positional.setMaxDistance(data.maxDistance);
         positional.setVolume(sound.getVolume());
 
         object.add(positional);
@@ -173,13 +175,13 @@ export class AudioManager {
 
         const [start, end] = range;
 
+        if (start < 0 || end <= start || end > sound.buffer.duration) {
+            console.error(`Intervalo inválido para o áudio: ${name}`);
+            object.remove(positional);
+            return null;
+        }
+
         const source = sound.context.createBufferSource();
-
-        this.activeSources.add(source);
-
-        source.onended = () => {
-            this.activeSources.delete(source);
-        };
 
         source.buffer = sound.buffer;
         source.loop = loop;
@@ -189,8 +191,13 @@ export class AudioManager {
             source.loopEnd = end;
         }
 
-        positional.setNodeSource(source);
+        this.activeSources.add(source);
 
+        source.onended = () => {
+            this.activeSources.delete(source);
+        };
+
+        positional.setNodeSource(source);
         positional.userData.source = source;
 
         if (loop) {
@@ -207,10 +214,16 @@ export class AudioManager {
 
         const source = positional.userData.source;
 
-        if (!source) return;
+        if (source) {
+            try {
+                source.stop();
+            } catch (error) {
+                // Fonte já interrompida.
+            }
 
-        source.stop();
-        positional.userData.source = null;
+            this.activeSources.delete(source);
+            positional.userData.source = null;
+        }
 
         positional.disconnect();
     }

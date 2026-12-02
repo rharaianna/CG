@@ -62,7 +62,8 @@ export const enemiesConfig = {
         life: 10,
         behavior: BEHAVIOR.FLYING,
         speed: 15,
-        model: 'tree',
-        minProximity: 3
+        model: 'dolphin',
+        minProximity: 3,
+        stillTime: 0.2,
     },
 }

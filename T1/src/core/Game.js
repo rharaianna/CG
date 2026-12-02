@@ -541,10 +541,12 @@ export class Game {
                 'symphony',
                 'src/assets/sounds/symphony.mp3',
                 true,
-                0.8,
+                2,
                 [
-                    [200, 238]
-                ]
+                    [201, 238]
+                ],
+                5,
+                5
             ),
     
             this.audio.load(

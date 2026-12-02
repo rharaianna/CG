@@ -22,6 +22,7 @@ export class Enemy extends Entity {
             model,
             minProximity,
             bulletModel,
+            stillTime = 1
         } = config
 
         this.config = config
@@ -32,6 +33,7 @@ export class Enemy extends Entity {
         this.speed = speed
         this.life = life
         this.bulletModel = bulletModel
+        this.stillTime = stillTime
 
         // pega a chave e a cor correspondente
         this.key = key;
@@ -127,8 +129,9 @@ export class Enemy extends Entity {
     // inimigo fica parado por um tempo e dps gera outro local
     moveToAnotherPlace(deltaTime) {
         // um tempo de parada aleatório
-        const stillTime = 1 + Math.random() * 3
-
+    
+        const stillTime = Math.random() * this.stillTime
+        
         this.timer += deltaTime
 
         if(this.timer >= stillTime) {
@@ -318,7 +321,7 @@ export class Enemy extends Entity {
     }
 
     setEnabled(enabled) {
-       this.enabled = enabled;
+        this.enabled = enabled;
         this.mesh.visible = enabled;
 
         if (!this.sound) return;
@@ -328,9 +331,7 @@ export class Enemy extends Entity {
                 this.sound.play();
             }
         } else {
-            if (this.sound.isPlaying) {
-                this.sound.stop();
-            }
+            this.sound.stop();
         }
     }
 

@@ -113,6 +113,6 @@ export class Objects3D {
     }
 
     loadDolphin(){
-        return this.loadOBJ(DOLPHIN_PATH, null, 5, !false)
+        return this.loadOBJ(DOLPHIN_PATH, null, 5, false)
     }
 }
