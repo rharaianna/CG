@@ -356,10 +356,22 @@ export class Castle extends Model {
         const movementArea4Position = new Vector3(-towerX, y + movementArea4Dimensions.height, -towerZ)
         this.towerMovementArea = new MovementArea(scene, movementArea4Position, movementArea4Dimensions, 15, 15)
     
+        // inimigo na torre redonda
+        const movementArea5Dimensions = {
+            width: 70,
+            depth: 50,
+            height: 1,
+        }
+
+        const movementArea5Position = new Vector3(0, y + movementArea5Dimensions.height, 100)
+        this.waterMovementArea = new MovementArea(scene, movementArea5Position, movementArea5Dimensions, 15, 15)
+    
+
         this.collisionDisabledGroup.add(this.secondFloorMovementArea.object)
         this.collisionDisabledGroup.add(this.frontalTowerMovementArea.object)
         this.collisionDisabledGroup.add(this.internalBuildingMovementArea.object)
         this.collisionDisabledGroup.add(this.towerMovementArea.object)
+        this.collisionDisabledGroup.add(this.waterMovementArea.object)
         
         const BRIDGE_Z = bCfg.bridgeDepth/2 + bCfg.bridgeDepth/6 + bCfg.bridgeDepth/4 + FRONTTOWER_Z
         const BRIDGE_Y = -bCfg.bridgeHeight/2+0.01

@@ -318,8 +318,20 @@ export class Enemy extends Entity {
     }
 
     setEnabled(enabled) {
-        this.enabled = enabled
-        this.mesh.visible = enabled
+       this.enabled = enabled;
+        this.mesh.visible = enabled;
+
+        if (!this.sound) return;
+
+        if (enabled) {
+            if (!this.sound.isPlaying) {
+                this.sound.play();
+            }
+        } else {
+            if (this.sound.isPlaying) {
+                this.sound.stop();
+            }
+        }
     }
 
     // recebe os ticks do jogo e coordena a logica

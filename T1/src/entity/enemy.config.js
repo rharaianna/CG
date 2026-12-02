@@ -55,4 +55,14 @@ export const enemiesConfig = {
         model: 'tree',
         minProximity: 10
     },
+    WATER_ENEMY: {
+        name: "Zarre",
+        key: KEYS.FIRST,
+        dimensions: greatEnemyDimensions,
+        life: 10,
+        behavior: BEHAVIOR.FLYING,
+        speed: 15,
+        model: 'tree',
+        minProximity: 3
+    },
 }

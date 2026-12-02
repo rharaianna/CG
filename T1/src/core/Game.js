@@ -373,195 +373,215 @@ export class Game {
             this.world.castle.internalBuildingMovementArea,
             enemiesConfig.WALKING_FIRST
         );
+        
+        this.enemy5 = this.createEnemy(
+            this.world.castle.waterMovementArea,
+            enemiesConfig.WATER_ENEMY
+        );
+
+        this.enemy5.sound = this.audio.createPositional(
+            'symphony',
+            this.enemy5.body
+        );
+
+        console.log(
+            this.audio.sounds["symphony"]
+        );
+        console.log(this.enemy5.sound);
+
 
         this.enemies = [
             this.enemy1,
             this.enemy2,
             this.enemy3,
-            this.enemy4
+            this.enemy4,
+            this.enemy5,
         ];
 
         this.updateEnemiesDayState();
     }
 
-    loadAllAudios() {
+    async loadAllAudios() {
 
-        this.audio.load(
-            'open_door',
-            'src/assets/sounds/door.mp3',
-            false,
-            1,
-            [
-                [7, 8],
-                [12, 14],
-                [1, 3],
-            ]
-        );
+        await Promise.all([
 
-        this.audio.load(
-            'close_door',
-            'src/assets/sounds/door.mp3',
-            false,
-            1,
-            [
-                [4, 5.5],
-                [10, 11.5],
-                [17, 18],
-            ]
-        );
-
-        this.audio.load(
-            'ending',
-            'src/assets/sounds/ending.mp3',
-            true,
-            0.5,
-        );
-
-        this.audio.load(
-            'pedestal_active',
-            'src/assets/sounds/besta_load.mp3',
-            true,
-            1,
-            [
-                [17, 40]
-            ]
-        );
-
-        this.audio.load(
-            'key_dropped',
-            'src/assets/sounds/key_dropped.mp3',
-            true,
-            0.5,
-            [
-                [2, 12]
-            ]
-        );
-
-        this.audio.load(
-            'tree_damage',
-            'src/assets/sounds/tree_damage.mp3',
-            false,
-            0.8,
-            [
-                [0.5, 1]
-            ]
-        );
-
-        this.audio.load(
-            'player_damage',
-            'src/assets/sounds/real_player_damage.mp3',
-            //'src/assets/sounds/player_damage.mp3',
-            false,
-            0.8,
-        );
-
-        this.audio.load(
-            'tree_dead',
-            'src/assets/sounds/tree_dead.mp3',
-            false,
-            0.5,
-            [
-                [3, 5]
-            ]
-        );
-
-        this.audio.load(
-            'ghost_damage',
-            'src/assets/sounds/ghost_damage.mp3',
-            false,
-            0.5,
-            [
-                [1, 1.5]
-            ]
-        );
-
-        this.audio.load(
-            'ghost_dead',
-            'src/assets/sounds/ghost.mp3',
-            false,
-            0.5,
-        );
-
-        this.audio.load(
-            'key_collected',
-            'src/assets/sounds/key_collected.mp3',
-            false,
-            1,
-        );
-
-        this.audio.load(
-            'key_floating',
-            'src/assets/sounds/key_floating.mp3',
-            true,
-            0.3,
-            [
-                [3, 14],
-            ],
-            5,
-            10
-        );
-
-        this.audio.load(
-            'key_on_pedestal',
-            'src/assets/sounds/key_on_pedestal.mp3',
-            true,
-            0.3,
-            [
-                [4, 1],
-            ],
-            5,
-            10
-        );
-
-        this.audio.load(
-            'key_putted',
-            'src/assets/sounds/key_putted.mp3',
-            false,
-            0.2,
-        );
-
-        this.audio.load(
-            'open_gate',
-            'src/assets/sounds/open_gate.mp3',
-            false,
-            0.3,
-            [
-                [1, 7]
-            ]
-        );
-
-        this.audio.load(
-            'shoot',
-            'src/assets/sounds/besta_shoot.mp3',
-            true,
-            0.3,
-            [
-                [0, 0.8],
-                [0.8, 1]
-            ]
-        );
-
-        this.audio.load(
-            'load_besta',
-            'src/assets/sounds/besta_load.mp3',
-            true,
-            1,
-        );
-
-        this.audio.load(
-            'walking',
-            'src/assets/sounds/walking.mp3',
-            false,
-            0.4,
-            [
-                [1.5, 2],
-                [4, 4.5],
-                [5.5, 6],
-                //[6.5, 7],
-                [8, 8.5],
-                [10, 10.5],
-            ]
-        );
+            this.audio.load(
+                'open_door',
+                'src/assets/sounds/door.mp3',
+                false,
+                1,
+                [
+                    [7, 8],
+                    [12, 14],
+                    [1, 3],
+                ]
+            ),
+    
+            this.audio.load(
+                'close_door',
+                'src/assets/sounds/door.mp3',
+                false,
+                1,
+                [
+                    [4, 5.5],
+                    [10, 11.5],
+                    [17, 18],
+                ]
+            ),
+    
+            this.audio.load(
+                'ending',
+                'src/assets/sounds/ending.mp3',
+                true,
+                0.5,
+            ),
+    
+            this.audio.load(
+                'pedestal_active',
+                'src/assets/sounds/besta_load.mp3',
+                true,
+                1,
+                [
+                    [17, 40]
+                ]
+            ),
+    
+            this.audio.load(
+                'tree_damage',
+                'src/assets/sounds/tree_damage.mp3',
+                false,
+                0.8,
+                [
+                    [0.5, 1]
+                ]
+            ),
+    
+            this.audio.load(
+                'player_damage',
+                'src/assets/sounds/real_player_damage.mp3',
+                //'src/assets/sounds/player_damage.mp3',
+                false,
+                0.8,
+            ),
+    
+            this.audio.load(
+                'tree_dead',
+                'src/assets/sounds/tree_dead.mp3',
+                false,
+                0.5,
+                [
+                    [3, 5]
+                ]
+            ),
+    
+            this.audio.load(
+                'ghost_damage',
+                'src/assets/sounds/ghost_damage.mp3',
+                false,
+                0.5,
+                [
+                    [1, 1.5]
+                ]
+            ),
+    
+            this.audio.load(
+                'ghost_dead',
+                'src/assets/sounds/ghost.mp3',
+                false,
+                0.5,
+            ),
+    
+            this.audio.load(
+                'key_collected',
+                'src/assets/sounds/key_collected.mp3',
+                false,
+                1,
+            ),
+    
+            this.audio.load(
+                'key_floating',
+                'src/assets/sounds/key_floating.mp3',
+                true,
+                0.3,
+                [
+                    [3, 14],
+                ],
+                5,
+                10
+            ),
+    
+            this.audio.load(
+                'key_on_pedestal',
+                'src/assets/sounds/key_on_pedestal.mp3',
+                true,
+                0.3,
+                [
+                    [4, 1],
+                ],
+                5,
+                10
+            ),
+    
+            this.audio.load(
+                'key_putted',
+                'src/assets/sounds/key_putted.mp3',
+                false,
+                0.2,
+            ),
+            
+            this.audio.load(
+                'symphony',
+                'src/assets/sounds/symphony.mp3',
+                true,
+                0.8,
+                [
+                    [200, 238]
+                ]
+            ),
+    
+            this.audio.load(
+                'open_gate',
+                'src/assets/sounds/open_gate.mp3',
+                false,
+                0.3,
+                [
+                    [1, 7]
+                ]
+            ),
+    
+            this.audio.load(
+                'shoot',
+                'src/assets/sounds/besta_shoot.mp3',
+                true,
+                0.3,
+                [
+                    [0, 0.8],
+                    [0.8, 1]
+                ]
+            ),
+    
+            this.audio.load(
+                'load_besta',
+                'src/assets/sounds/besta_load.mp3',
+                true,
+                1,
+            ),
+    
+            this.audio.load(
+                'walking',
+                'src/assets/sounds/walking.mp3',
+                false,
+                0.4,
+                [
+                    [1.5, 2],
+                    [4, 4.5],
+                    [5.5, 6],
+                    //[6.5, 7],
+                    [8, 8.5],
+                    [10, 10.5],
+                ]
+            ),
+        ])
     }
 
     async checkIsReady() {
@@ -582,10 +602,11 @@ export class Game {
             //configureShadows(this.gun.object);
 
             this.setPlayerView(false);   // arma e mira escondidas na vista aérea
+            
+            await this.loadAllAudios();
 
             this.createEnemies();
 
-            this.loadAllAudios();
 
             this.ready = true;
 

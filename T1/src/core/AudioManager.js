@@ -11,6 +11,7 @@ export class AudioManager {
         this.activeSources = new Set();
     }
 
+    
     load(
         name,
         path,
@@ -31,12 +32,29 @@ export class AudioManager {
             maxDistance
         };
 
-        this.loader.load(path, (buffer) => {
-            sound.setBuffer(buffer);
-            sound.setLoop(loop);
-            sound.setVolume(volume);
+        return new Promise((resolve, reject) => {
+            this.loader.load(
+                path,
+                (buffer) => {
+                    sound.setBuffer(buffer);
+                    sound.setLoop(loop);
+                    sound.setVolume(volume);
+
+                    console.log(`Áudio carregado: ${name}`);
+
+                    resolve(sound);
+                },
+                undefined,
+                (error) => {
+                    console.error(`Falha ao carregar: ${name}`);
+                    console.error(`Caminho: ${path}`, error);
+
+                    reject(error);
+                }
+            );
         });
     }
+
 
     play(name, options = {}) {
 
@@ -128,6 +146,12 @@ export class AudioManager {
 
     createPositional(name, object) {
         const data = this.sounds[name];
+
+
+        console.log('Data:', data);
+        console.log('Sound:', data?.sound);
+        console.log('Buffer:', data?.sound?.buffer);
+        console.log('Buffer carregado:', data?.sound?.isPlaying);
 
         if (!data || !data.sound.buffer) return null;
 
