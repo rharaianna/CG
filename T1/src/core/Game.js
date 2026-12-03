@@ -18,6 +18,7 @@ import { Key } from '../entity/Key.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { EVENTS } from './events.enum.js';
 import { KEYS, KEYS_CONFIG } from '../entity/key.config.js';
+import { Shield } from '../models/Shield.js';
 
 
 
@@ -63,6 +64,7 @@ export class Game {
             tree: this.objects.loadTree(),
 
             crossbow: this.objects.loadCrossbow(),
+            shield: this.objects.loadShield(),
 
             arrow: this.objects.loadArrow(),
             stone: this.objects.loadGreyStone(),
@@ -74,6 +76,8 @@ export class Game {
 
         this.gun = new Gun(this.playerCamera, this.models.crossbow, this.models.arrow); 
         this.scene.add(this.playerCamera)
+
+        this.shield = new Shield(this.playerCamera, this.models.shield)
 
         configureShadows(this.gun.object);
         //this.playerCamera.add(this.gun.object);
@@ -267,6 +271,7 @@ export class Game {
 
         this.gun.update();
         this.gun.setArrowVisible(this.canShoot && this.pointerControlsOn)
+        this.shield.update()
         
         this.updateTooltip();
         // so se tiver na camera correta
