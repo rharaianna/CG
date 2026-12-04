@@ -22,16 +22,33 @@ const APPLE_TREE_PATH = new URL("../assets/trees/pine_tree.fbx", import.meta.url
 const AUTUMN_TREE_PATH = new URL("../assets/trees/tree1.fbx", import.meta.url).href
 const CYPRESS_TREE_PATH = new URL("../assets/trees/cypress_tree.fbx", import.meta.url).href
 
+function deixarFosco(obj) {
+    const converter = (antigo) => new THREE.MeshLambertMaterial({
+        name: antigo.name,
+        map: antigo.map,                              // textura que o FBXLoader já carregou
+        color: antigo.map ? 0xffffff : antigo.color,
+        alphaMap: antigo.alphaMap,
+        vertexColors: antigo.vertexColors,
+        alphaTest: 0.5,                               // recorte das folhas
+        side: THREE.DoubleSide
+    })
+
+    obj.traverse((child) => {
+        if (!child.isMesh) return
+
+        child.material = Array.isArray(child.material)
+            ? child.material.map(converter)
+            : converter(child.material)
+    })
+}
+
 export class Objects3D {
     constructor(scene) {
         this.scene = scene
     }
 
-    loadObject(loader, path, material, scale, addToScene) {
-        const asset = {
-            object: null,
-            loaded: false,
-        }
+    loadObject(loader, path, material, scale, addToScene, ajuste) {
+        const asset = { object: null, loaded: false }
 
         loader.load(
             path,
@@ -41,32 +58,27 @@ export class Objects3D {
                 obj.traverse((child) => {
                     if (child.isMesh) {
                         child.castShadow = true
-
-                        if (material != null)
-                            child.material = material
+                        if (material != null) child.material = material
                     }
                 })
 
-                obj.updateMatrixWorld(true)
+                if (ajuste) ajuste(obj)   // <- novo
 
-                if (addToScene) {
-                    this.scene.add(obj)
-                }
+                obj.updateMatrixWorld(true)
+                if (addToScene) this.scene.add(obj)
 
                 asset.object = obj
                 asset.loaded = true
             },
             null,
-            (error) => {
-                console.error(`Erro ao carregar ${path}:`, error)
-            }
+            (error) => console.error(`Erro ao carregar ${path}:`, error)
         )
 
         return asset
     }
 
-    loadFBX(path, material, scale, addToScene) {
-        return this.loadObject(new FBXLoader(), path, material, scale, addToScene)
+    loadFBX(path, material, scale, addToScene, ajuste) {
+        return this.loadObject(new FBXLoader(), path, material, scale, addToScene, ajuste)
     }
 
     loadOBJ(path, material, scale, addToScene) {
@@ -99,19 +111,19 @@ export class Objects3D {
     }
 
     loadGreyStone() {
-        return this.loadFBX(GREY_STONE_PATH, null, 1, false)
+        return this.loadFBX(GREY_STONE_PATH, null, 1, false, deixarFosco)
     }
 
     loadBareBranch() {
-        return this.loadFBX(BARE_BRANCH_PATH, null, 1, false)
+        return this.loadFBX(BARE_BRANCH_PATH, null, 1, false, deixarFosco)
     }
 
 
     // trees
     loadAppleTree() {
-        return this.loadFBX(APPLE_TREE_PATH, materials.blue, 5, false)
+        return this.loadFBX(APPLE_TREE_PATH, null, 5, false, deixarFosco)
     }
     loadAutumnTree() {
-        return this.loadFBX(AUTUMN_TREE_PATH, materials.blue, 5, false)
+        return this.loadFBX(AUTUMN_TREE_PATH, null, 5, false, deixarFosco)
     }
 }
