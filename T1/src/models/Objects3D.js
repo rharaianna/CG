@@ -18,8 +18,8 @@ const GREY_STONE_PATH = new URL("../assets/bullets/grey_stone.fbx", import.meta.
 const BARE_BRANCH_PATH = new URL("../assets/bullets/bare_branch.fbx", import.meta.url).href
 
 // trees
-const APPLE_TREE_PATH = new URL("../assets/trees/apple_tree.fbx", import.meta.url).href
-const AUTUMN_TREE_PATH = new URL("../assets/trees/autumn_tree.fbx", import.meta.url).href
+const APPLE_TREE_PATH = new URL("../assets/trees/pine_tree.fbx", import.meta.url).href
+const AUTUMN_TREE_PATH = new URL("../assets/trees/tree1.fbx", import.meta.url).href
 const CYPRESS_TREE_PATH = new URL("../assets/trees/cypress_tree.fbx", import.meta.url).href
 
 export class Objects3D {
@@ -112,6 +112,6 @@ export class Objects3D {
         return this.loadFBX(APPLE_TREE_PATH, materials.blue, 5, false)
     }
     loadAutumnTree() {
-        return this.loadFBX(AUTUMN_TREE_PATH, null, 5, false)
+        return this.loadFBX(AUTUMN_TREE_PATH, materials.blue, 5, false)
     }
 }

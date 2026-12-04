@@ -367,7 +367,7 @@ export class Castle extends Model {
         const BRIDGE_Z = bCfg.bridgeDepth/2 + bCfg.bridgeDepth/6 + bCfg.bridgeDepth/4 + FRONTTOWER_Z
         const BRIDGE_Y = -bCfg.bridgeHeight/2+0.01
 
-        const bridge = new Bridge(0, BRIDGE_Y, BRIDGE_Z, createGrassMaterial(bCfg.brigdeWitdh, bCfg.bridgeDepth), bCfg.brigdeWitdh, bCfg.bridgeHeight, bCfg.bridgeDepth)
+        const bridge = new Bridge(0, BRIDGE_Y, BRIDGE_Z, createGrassMaterial(bCfg.brigdeWitdh, bCfg.bridgeDepth), bCfg.brigdeWitdh, bCfg.bridgeHeight, bCfg.bridgeDepth, FRONTTOWER_Z, scaledDepth)
         this.add(bridge)
 
         const torch = new Torch(0 , 0 , 0, null)

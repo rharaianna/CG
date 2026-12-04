@@ -2,9 +2,31 @@ import * as THREE from "three";
 import { Model } from "./Model.js";
 import { materials } from "./material.configs.js";
 import { createArchGeometry } from "../utils/ArchGeometry.js";
+import { getRoadInnerZ } from "./structures/area.config.js";
+
+const REFERENCE_DEPTH = 40
+
+const RATIOS = {
+    
+    ENTRANCE_DEPTH: 1 / 4,
+    CORRIDOR_DEPTH: 1,
+    PLATFORM_RADIUS: 1 / 3,
+    GAP_DEPTH: 1 / 6,
+    ARCH_WIDTH: 1 / 5,
+    ARCH_HEIGHT: 7 / REFERENCE_DEPTH,
+    ARCH_Z: 14 / REFERENCE_DEPTH,
+
+    WALKWAY_WIDTH: 1 / 3,
+
+    WALKWAY_HEIGHT: 1 / 3,
+}
+
+const WALKWAY_LIFT = 0.05
+const SURFACE_OFFSET = 0.0002
+const ARCH_INSET = 0.02
 
 export class Bridge extends Model {
-    constructor(x, y, z, material, width, height, depth) {
+    constructor(x, y, z, material, width, height, depth, frontTowerZ, castleDepth) {
         super(x, y, z, material)
 
         this.x = x;
@@ -15,73 +37,116 @@ export class Bridge extends Model {
         this.height = height;
         this.depth = depth;
 
+        this.dimensions = this.computeDimensions(frontTowerZ, castleDepth)
 
-        const entrence_depth = this.depth / 4
-        const corridor_depth = this.depth
-        const platform_depth = this.depth / 3
-        const gap_depth = this.depth / 6
-        const walkway_depth = entrence_depth + (3 * corridor_depth) / 2 + platform_depth / 2 + gap_depth
-
-
-        const entrence_geometry = new THREE.BoxGeometry(this.width, this.height, entrence_depth)
-        const entrence = new THREE.Mesh(entrence_geometry, this.material);
-
-        const corridor_geometry = new THREE.BoxGeometry(this.width, this.height, corridor_depth);
-        const corridor = new THREE.Mesh(corridor_geometry, this.material);
-
-        //const platform_geometry = new THREE.BoxGeometry(platform_depth, this.height, platform_depth)
-
-        const platform_geometry = new THREE.CylinderGeometry(platform_depth, platform_depth, this.height, 6);
-        const platform = new THREE.Mesh(platform_geometry, this.material)
-
-        const walkway_geometry = new THREE.BoxGeometry(this.width / 3, this.height / 3, walkway_depth)
-        const walkway = new THREE.Mesh(walkway_geometry, materials.bricks)
-
-        const forma = new THREE.Shape();
-
-        forma.moveTo(-this.width / 2, entrence_depth / 2);
-        forma.lineTo(this.width / 2, entrence_depth / 2);
-        forma.lineTo(this.width / 6, -entrence_depth / 2);
-        forma.lineTo(-this.width / 6, -entrence_depth / 2);
-        forma.closePath();
-
-        const geometria = new THREE.ExtrudeGeometry(forma, { depth: this.height / 3, bevelEnabled: false });
-
-        const trapesio = new THREE.Mesh(geometria, materials.bricks);
-        trapesio.rotateX(-Math.PI / 2)
-        trapesio.translateY(walkway_depth / 2)
-        trapesio.translateZ(0.0002 - this.height / 6)
-
-        walkway.add(trapesio);
-
-        const arc_height = 7
-        const arc_depth = (this.width / 3) - 0.02
-        const arc_width = this.depth / 5
-
-        const corridor_arc_geometry = createArchGeometry(arc_width, arc_height, arc_depth)
-        const corridor_arc = new THREE.Mesh(corridor_arc_geometry, materials.bricks)
-
-        corridor.add(corridor_arc)
-        corridor_arc.rotateY(Math.PI / 2)
-        corridor_arc.translateX(2 - 2 * arc_width)
-        corridor_arc.translateY(this.height / 2 + arc_height / 2)
-        corridor_arc.translateZ(arc_depth)
-
-        this.add(entrence)
-        this.add(corridor)
-        this.add(platform)
-        this.add(walkway)
-
-        entrence.translateZ(-(corridor_depth / 2 + gap_depth + entrence_depth / 2))
-        platform.translateZ(corridor_depth)
-        platform.rotateY(Math.PI / 2)
-        walkway.translateZ((9.89 * this.depth) / 40)
-        walkway.translateY(0.05 + this.height / 3)
-
-
+        this.createEntrance()
+        this.createCorridor()
+        this.createPlatform()
+        this.createWalkway()
     }
 
+    computeDimensions(frontTowerZ, castleDepth) {
+        const entranceDepth = this.depth * RATIOS.ENTRANCE_DEPTH
+        const corridorDepth = this.depth * RATIOS.CORRIDOR_DEPTH
+        const gapDepth = this.depth * RATIOS.GAP_DEPTH
+        const walkwayStartZ = frontTowerZ
+        const walkwayEndZ = getRoadInnerZ(castleDepth)
 
+        return {
+            entranceDepth,
+            corridorDepth,
+            entranceZ: -(corridorDepth / 2 + gapDepth + entranceDepth / 2),
 
+            platformRadius: this.depth * RATIOS.PLATFORM_RADIUS,
+            platformZ: this.depth,
 
+            walkwayWidth: this.width * RATIOS.WALKWAY_WIDTH,
+            walkwayHeight: this.height * RATIOS.WALKWAY_HEIGHT,
+            walkwayLength: walkwayEndZ - walkwayStartZ,
+
+            walkwayStartZ: walkwayStartZ - this.z,
+            walkwayEndZ: walkwayEndZ - this.z,
+
+            archWidth: this.depth * RATIOS.ARCH_WIDTH,
+            archHeight: this.depth * RATIOS.ARCH_HEIGHT,
+            archDepth: this.width * RATIOS.WALKWAY_WIDTH - ARCH_INSET,
+            archZ: this.depth * RATIOS.ARCH_Z,
+        }
+    }
+
+    createEntrance() {
+        const { entranceDepth, entranceZ } = this.dimensions
+
+        const geometry = new THREE.BoxGeometry(this.width, this.height, entranceDepth)
+        const entrance = new THREE.Mesh(geometry, this.material)
+        entrance.position.z = entranceZ
+
+        this.add(entrance)
+    }
+
+    createCorridor() {
+        const { corridorDepth } = this.dimensions
+
+        const geometry = new THREE.BoxGeometry(this.width, this.height, corridorDepth)
+        const corridor = new THREE.Mesh(geometry, this.material)
+        corridor.add(this.createArch())
+
+        this.add(corridor)
+    }
+
+    createArch() {
+        const { archWidth, archHeight, archDepth, archZ } = this.dimensions
+
+        const geometry = createArchGeometry(archWidth, archHeight, archDepth)
+        const arch = new THREE.Mesh(geometry, materials.bricks)
+        arch.rotation.y = Math.PI / 2
+        arch.position.set(archDepth, this.height / 2 + archHeight / 2, archZ)
+
+        return arch
+    }
+
+    createPlatform() {
+        const { platformRadius, platformZ } = this.dimensions
+
+        const geometry = new THREE.CylinderGeometry(platformRadius, platformRadius, this.height, 6)
+        const platform = new THREE.Mesh(geometry, this.material)
+        platform.position.z = platformZ
+        platform.rotation.y = Math.PI / 2
+
+        this.add(platform)
+    }
+
+    createWalkway() {
+        const { walkwayWidth, walkwayHeight, walkwayLength, walkwayStartZ, walkwayEndZ } = this.dimensions
+
+        const geometry = new THREE.BoxGeometry(walkwayWidth, walkwayHeight, walkwayLength)
+        const walkway = new THREE.Mesh(geometry, materials.bricks)
+
+        walkway.position.set(
+            0,
+            walkwayHeight + WALKWAY_LIFT,
+            (walkwayStartZ + walkwayEndZ) / 2
+        )
+        walkway.add(this.createWalkwayEntry())
+
+        this.add(walkway)
+    }
+
+    createWalkwayEntry() {
+        const { entranceDepth, walkwayWidth, walkwayHeight, walkwayLength } = this.dimensions
+
+        const shape = new THREE.Shape()
+        shape.moveTo(-this.width / 2, entranceDepth / 2)
+        shape.lineTo(this.width / 2, entranceDepth / 2)
+        shape.lineTo(walkwayWidth / 2, -entranceDepth / 2)
+        shape.lineTo(-walkwayWidth / 2, -entranceDepth / 2)
+        shape.closePath()
+
+        const geometry = new THREE.ExtrudeGeometry(shape, { depth: walkwayHeight, bevelEnabled: false })
+        const entry = new THREE.Mesh(geometry, materials.bricks)
+        entry.rotation.x = -Math.PI / 2
+        entry.position.set(0, -walkwayHeight / 2 + SURFACE_OFFSET, -walkwayLength / 2)
+
+        return entry
+    }
 }
