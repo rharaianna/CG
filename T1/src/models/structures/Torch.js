@@ -1,15 +1,12 @@
 import * as THREE from "three";
 import { Model } from "../Model.js";
 import { materials } from "../material.configs.js";
-import Fire from '../../../../libs/util/shaders/fire.js';
+import Fire from '../../assets/shaders/fire.js';
 
-// carregada uma vez só e compartilhada entre todas as tochas
-const FIRE_TEXTURE_PATH = new URL("../assets/textures/fire.png", import.meta.url).href;
+const FIRE_TEXTURE_PATH = new URL("../../../../assets/textures/fire.png", import.meta.url).href;
 const fireTex = new THREE.TextureLoader().load(FIRE_TEXTURE_PATH);
+const fireTimer = new THREE.Timer();
 
-// fora da classe
-const MAX_LUZES = 8;
-let totalLuzes = 0;
 const LIGHT_INTENSITY = 15;
 
 export class Torch extends Model {
@@ -51,35 +48,31 @@ export class Torch extends Model {
 
         this.object.add(torch);
 
-        // ponta da tocha, já considerando a inclinação
         const tip = new THREE.Vector3(0, torchHeight / 2, 0)
             .applyEuler(torch.rotation)
             .add(torch.position);
 
-        // FOGO: filho de this.object (e não do cilindro), para ficar em pé
         const fireSize = new THREE.Vector3(2, 4, 2);
         this.fire = new Fire(fireTex);
-        this.fire.layers.set(1);
+        this.fire.layers.enable(1);
         this.fire.scale.copy(fireSize);
         this.fire.position.copy(tip);
         this.fire.position.y += fireSize.y / 2 - 0.2;
-        // o shader usa o tamanho no MUNDO para calcular o passo do raio
+        
+
         this.fire.setFileScale(fireSize.clone().multiplyScalar(size));
         this.fire.material.depthWrite = false;
 
-        // cada chama começa num ponto diferente da animação
         this.seed = Math.random() * 10;
         this.fire.material.uniforms.seed = { value: this.seed };
 
-        // o shader não ilumina o cenário, então precisa de uma luz
         this.light = new THREE.PointLight('#ff8a30', LIGHT_INTENSITY, 15, 2);
         this.light.position.copy(tip);
         this.light.position.y += 1;
+        this.light.castShadow = false;
 
-        this.light = new THREE.PointLight('#ff8a30', LIGHT_INTENSITY, 15, 2);
-        this.light.position.copy(tip);
-        this.light.position.y += 1;
-        this.light.castShadow = false;   // sombra em várias luzes pontuais não é viável
+        this.fire.frustumCulled = false;
+        this.fire.onBeforeRender = () => this.update(fireTimer);
 
         this.object.add(this.fire, this.light);
 
@@ -94,7 +87,6 @@ export class Torch extends Model {
         this.light.intensity = LIGHT_INTENSITY * (1 + 0.12 * Math.sin(t * 11) + 0.08 * Math.sin(t * 23));
     }
 
-    // faceZ = posição Z da face; base = Y da base do bloco; lado = 1 (+Z) ou -1 (-Z)
     static addToFace(parent, material, { x, base, faceZ, lado = 1, altura = 4, size = 0.4 }) {
         const torch = new Torch(
             x,
@@ -114,9 +106,9 @@ export class Torch extends Model {
         const { posicoes, altura: alturaTocha = 4, size = 0.4, lado = 1 } = config;
         const temPortao = !!doorConfig && (doorConfig.portao ?? true);
 
-        let xs = posicoes;                 // posições escolhidas por você
-        if (!xs) {                         // ou cálculo automático
-            xs = [0];
+        let xs = posicoes;                 
+        if (!xs) {                         
+            xs = [0];si
             if (temPortao) {
                 const x = (doorConfig.larguraPortao ?? largura / 2) / 2 + 1.5;
                 xs = x <= largura / 2 - 0.5 ? [-x, x] : [];
@@ -152,14 +144,14 @@ export class Torch extends Model {
     static addInsideRound(parent, material, { raioInterno, base, angulos = [0, 180], altura = 3, size = 0.4 }) {
         return angulos.map(graus => {
             const a = THREE.MathUtils.degToRad(graus);
-            const r = raioInterno - 2 * size;   // afasta da parede, para dentro
+            const r = raioInterno - 2 * size;   
 
             const torch = new Torch(
                 Math.cos(a) * r,
-                base + altura - 5 * size,       // altura a partir do piso
+                base + altura - 5 * size,       
                 Math.sin(a) * r,
                 material, size,
-                Math.PI - a                     // inclina para o centro
+                Math.PI - a                     
             );
             parent.add(torch.object);
             return torch;

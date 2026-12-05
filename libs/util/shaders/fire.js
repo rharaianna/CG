@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import FireShader from './fireShader.js'
+import FireShader from 'fireShader.js'
 
 export default class Fire extends THREE.Mesh {
    constructor(fireTex) { 
