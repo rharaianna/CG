@@ -32,22 +32,47 @@ const CAMERA = { ORBIT: 'orbit', PLAYER: 'player' };
 const LOCK_COOLDOWN_MS = 300;   // tempo que o browser bloqueia re-lock após ESC
 const MAX_LOCK_RETRIES = 3;
 
+// espera o navegador PINTAR o que já está no DOM (a tela de loading)
+// antes de começar o trabalho pesado, que bloqueia a thread principal
+function nextPaint() {
+    return new Promise((resolve) => {
+        requestAnimationFrame(() => setTimeout(resolve, 0));
+    });
+}
+
 export class Game {
     constructor() {
 
+        this.ready = false;
+
+        // UI e State primeiro: o State já mostra a tela de LOADING
         this.ui = new UI((ev) => this.handleEvent(ev));
         this.state = new State(this.ui);
+
+        this.boot();
+    }
+
+    async boot() {
+        try {
+            // deixa a tela de loading aparecer antes da parte pesada
+            await nextPaint();
+
+            this.setup();               // cena, mundo, câmeras, player (síncrono)
+            await this.checkIsReady();  // modelos, floresta, áudios, inimigos
+        } catch (error) {
+            console.error("Erro ao inicializar o jogo:", error);
+            this.ui.showError?.(error);
+        }
+    }
+
+    setup() {
 
         this.scene = new THREE.Scene();
         this.world = new World(this.scene);
 
-        this.ready = false;
         this.renderer = initRenderer('rgba(0, 0, 0, 0.69)', THREE.PCFShadowMap);
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 1.0;
-
-        // já começa na tela de carregamento (LOADING precisa existir em GAME_STATES)
-        this.state.change(GAME_STATES.LOADING);
 
         this.lighting();
 
@@ -140,8 +165,6 @@ export class Game {
         document.body.appendChild(this.labelRenderer.domElement);
 
         this.readyToFinish = false;
-
-        this.checkIsReady();
     }
 
     // ------------------------------------------------------------------
@@ -367,6 +390,8 @@ export class Game {
     }
 
     resize() {
+        if (!this.labelRenderer) return;   // setup() ainda não rodou
+
         const w = window.innerWidth, h = window.innerHeight;
         for (const cam of [this.playerCamera, this.orbitCamera]) {
             cam.aspect = w / h;
@@ -625,11 +650,6 @@ export class Game {
 
             this.models = Object.fromEntries(loadedModels);
 
-            for (const [name, model] of Object.entries(this.models)) {
-                if (!model) console.error(`Modelo "${name}" veio undefined do Objects3D`);
-            }
-            console.log('models:', this.models);
-
             // a floresta só pode ser plantada depois que os modelos carregaram
             this.world.forest.plant(this.models);
             configureShadows(this.world.forest.trees);
@@ -842,6 +862,8 @@ export class Game {
     }
 
     setDay(isDay) {
+        if (!this.ready) return;
+
         this.state.isDay = isDay;
         this.lighting();
         this.updateEnemiesDayState();
@@ -1366,6 +1388,8 @@ export class Game {
     }
 
     collectAllKeys() {
+        if (!this.ready) return;
+
         Object.values(KEYS).forEach(key => {
             this.keys.add(key);
         });
