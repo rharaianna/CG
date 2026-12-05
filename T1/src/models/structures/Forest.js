@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { AREA_CONFIG } from './area.config.js';
 
-const TREE_AMOUNT = 0
+const TREE_AMOUNT = 250
 const TREE_HEIGHT = 9
 const MIN_SPACING = 7        // distância mínima entre árvores
 const MARGIN = 2.5           // folga das bordas e da estrada
@@ -99,7 +100,7 @@ export class Forest {
         // normalização do modelo (feita 1 vez por tipo, não por árvore)
         const norms = {}
         for (const type of TREE_TYPES) {
-            const root = models[type].object
+            const root = models[type]
             root.updateMatrixWorld(true)
 
             const box = new THREE.Box3().setFromObject(root)
@@ -120,7 +121,7 @@ export class Forest {
 
         for (const [key, spots] of chunks) {
             const type = key.split('|')[0]
-            const root = models[type].object
+            const root = models[type]
 
             root.traverse((child) => {
                 if (!child.isMesh) return

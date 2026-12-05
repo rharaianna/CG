@@ -2,9 +2,10 @@ import * as THREE from "three"
 import { Model } from "../Model.js"
 import { applyHolesToWall } from "../../utils/CSGModifiers.js"
 import { createStoneMaterial } from "../material.configs.js"
+import { Torch } from "../structures/Torch.js";
 
 export class FrontTower extends Model {
-    constructor(x, y, z, material, width, height, depth, brickHeight, doorConfig, merlonMaterial = material) {
+    constructor(x, y, z, material, width, height, depth, brickHeight, doorConfig, merlonMaterial = material, torchConfig = {}) {
         super(x, y, z, material)
 
         let mesh = new THREE.Group()
@@ -93,6 +94,24 @@ export class FrontTower extends Model {
         mesh.add(cube4)
 
         this.object.add(mesh)
+
+        this.torches = Torch.addToDoorFace(this.object, material, {
+            largura: MAIN_CUBE_WIDTH, altura: height,
+            centroZ: -depth / 3, espessura: MAIN_CUBE_DEPTH,
+            doorConfig, config: torchConfig
+        });
+
+        if (torchConfig !== false && (torchConfig.blocosLaterais ?? true)) {
+            for (const x of [-width / 3, width / 3]) {
+                this.torches.push(Torch.addToFace(this.object, material, {
+                    x,
+                    base: -height / 2,
+                    faceZ: depth / 2 + FRONTAL_CUBE_DEPTH,
+                    altura: torchConfig.altura,
+                    size: torchConfig.size
+                }));
+            }
+        }
     }
 
     renderWindows(doorConfig, mesh, wallWidth, wallHeight, wallDepth) {

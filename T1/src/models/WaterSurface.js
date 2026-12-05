@@ -13,7 +13,7 @@ export class WaterSurface {
         normals.wrapT = THREE.RepeatWrapping;
 
         this.mesh = new Water(
-            new THREE.PlaneGeometry(300, 300),
+            new THREE.PlaneGeometry(4*70, (4*92)),
             {
                 textureWidth: 512,
                 textureHeight: 512,

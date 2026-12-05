@@ -6,7 +6,11 @@ export class Area extends Model {
     constructor(x, y, z, material, width, height, depth) {
         super(x, y, z, material);
 
-        const area_geometry = this.createShape((4 * width) / 2, (4 * depth) / 2, (3 * width) / 2, (3 * depth) / 2, height/2)
+        const area_geometry = this.createShape((4 * width) / 2, 
+                                               (4 * depth) / 2, 
+                                               (3 * width) / 2, 
+                                               (3 * depth) / 2, 
+                                               height/2)
         const area = new THREE.Mesh(area_geometry, this.material);
 
         const road_geometry = this.createShape((3.3 * width) / 2, (3.3 * depth) / 2, (3.2 * width) / 2, (3.2 * depth) / 2, (height/2)+0.04)
