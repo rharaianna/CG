@@ -4,7 +4,7 @@ import { materials } from "../material.configs.js";
 import Fire from '../../../../libs/util/shaders/fire.js';
 
 // carregada uma vez só e compartilhada entre todas as tochas
-const FIRE_TEXTURE_PATH = new URL("../../../../assets/textures/fire.png", import.meta.url).href;
+const FIRE_TEXTURE_PATH = new URL("../assets/textures/fire.png", import.meta.url).href;
 const fireTex = new THREE.TextureLoader().load(FIRE_TEXTURE_PATH);
 
 // fora da classe
