@@ -393,16 +393,10 @@ export class Game {
             enemiesConfig.WATER_ENEMY
         );
 
-        this.enemy5.sound = this.audio.createPositional(
+        /* this.enemy5.sound = this.audio.createPositional(
             'symphony',
             this.enemy5.body
-        );
-
-        console.log(
-            this.audio.sounds["symphony"]
-        );
-        console.log(this.enemy5.sound);
-
+        ); */
 
         this.enemies = [
             this.enemy1,
