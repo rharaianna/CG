@@ -484,7 +484,7 @@ export function addDefaultCubeAndSphere(scene) {
 /**
  * Create a simple XZ plane slightly translated in Y negative.
  */
-export function createGroundPlaneXZ(width, height, widthSegments = 10, heightSegments = 10, gcolor = "#295260") {
+export function createGroundPlaneXZ(width, height, widthSegments = 10, heightSegments = 10, gcolor = "#485816") {
    if (!gcolor) gcolor = "rgb(200,200,200)";
    let planeGeometry = new THREE.PlaneGeometry(width, height, widthSegments, heightSegments);
    let planeMaterial = new THREE.MeshStandardMaterial({ color: gcolor, roughness: 0});

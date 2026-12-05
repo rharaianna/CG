@@ -236,13 +236,13 @@ export class Castle extends Model {
         // Torres intermediárias
         
         //fundo
-        const midTower2 = new MidTower(0, midTowerY, -midTowerZ, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, undefined, materials.castleMerlons, {altura: 8, posicoes: [0]});
+        const midTower2 = new MidTower(0, midTowerY, 1 -midTowerZ, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, undefined, materials.castleMerlons, {altura: 8, posicoes: [0]});
 
         // direita
-        const midTower3 = new MidTower(midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons, {altura: 16, lado: -1, posicoes: [0]});
+        const midTower3 = new MidTower(-1 + midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons, {altura: 16, lado: -1, posicoes: [0]});
 
         //esquerda
-        const midTower4 = new MidTower(-midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons,  {altura: 16, lado: 1, posicoes: [0]});
+        const midTower4 = new MidTower(1 -midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons,  {altura: 16, lado: 1, posicoes: [0]});
         
         //correções
         const desvio = mtCfg.depth / 2 - wCfg.depth / 2;
