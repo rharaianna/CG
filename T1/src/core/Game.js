@@ -18,6 +18,9 @@ import { Tooltip } from './Tooltip.js';
 import { Key } from '../entity/Key.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { EVENTS } from './events.enum.js';
+
+import { Shield } from '../models/Shield.js';
+
 import { KEYS } from '../entity/key.config.js';
 import { UI } from './UI.js';
 import { AudioManager } from './AudioManager.js';
@@ -106,6 +109,7 @@ export class Game {
             dolphin: this.objects.loadDolphin(),
 
             crossbow: this.objects.loadCrossbow(),
+            shield: this.objects.loadShield(),
 
             arrow: this.objects.loadArrow(),
             stone: this.objects.loadGreyStone(),
@@ -117,6 +121,10 @@ export class Game {
 
         this.scene.add(this.playerCamera);
 
+        this.shield = new Shield(this.playerCamera, this.models.shield)
+
+        configureShadows(this.gun.object);
+        //this.playerCamera.add(this.gun.object);
         this.audio = new AudioManager(this.playerCamera);
 
         Torch.instances.forEach(({ fire }) => {
@@ -974,8 +982,9 @@ export class Game {
         }
 
         this.gun.update();
-        this.gun.setArrowVisible(this.canShoot && inPlayerView);
-
+        this.gun.setArrowVisible(this.canShoot && this.pointerControlsOn)
+        this.shield.update()
+    
         this.updateTooltip();
         this.updatePlayer(deltaTime);
 
