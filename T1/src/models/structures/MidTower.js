@@ -4,11 +4,12 @@ import { Evaluator, Brush, SUBTRACTION } from 'three-bvh-csg';
 import { applyHolesToTower } from "../../utils/CSGModifiers.js";
 import { applyHolesToWall } from "../../utils/CSGModifiers.js";
 import { createStoneMaterial } from "../material.configs.js";
+import { Torch } from "../structures/Torch.js";
 
 const evaluator = new Evaluator();
 
 export class MidTower extends Model {
-    constructor(x, y, z, material, width, height, depth, brickHeight, doorConfig, merlonMaterial = material) {
+    constructor(x, y, z, material, width, height, depth, brickHeight, doorConfig, merlonMaterial = material, torchConfig = {}) {
         super(x, y, z, material)
 
         const geometry = new THREE.BoxGeometry(width, height, depth)
@@ -39,11 +40,17 @@ export class MidTower extends Model {
         }
 
         mesh = this.renderWindows(doorConfig, mesh, width / 3, height, depth)
-    
+
         miniTowers.position.set(width / 2 - radius, radius, 2)
 
         this.object.add(miniTowers)
         this.object.add(mesh)
+
+        this.torches = Torch.addToDoorFace(this.object, material, {
+            largura: width, altura: height,
+            centroZ: 0, espessura: depth,
+            doorConfig, config: torchConfig
+        });
     }
 
     renderWindows(doorConfig, mesh, wallWidth, wallHeight, wallDepth) {

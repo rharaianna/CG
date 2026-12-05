@@ -1,6 +1,7 @@
 import { SCREENS } from "../screens/screens.config.js";
 
 export const GAME_STATES = {
+    LOADING: "LOADING",
     START: "START",
     PLAYING: "PLAYING",
     PAUSED: "PAUSED",
@@ -11,7 +12,7 @@ export const GAME_STATES = {
 export class State {
 
     constructor(ui) {
-        this.current = GAME_STATES.START;
+        this.current = GAME_STATES.LOADING;
         this.ui = ui;
         this.isDay = true;
         this.isInvincible = false;
