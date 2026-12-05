@@ -5,8 +5,8 @@ import { Wall } from "./Wall.js";
   * geometria similar a Wall mas tem os merlões posicionados em cima, precisa de receber o raio da torre para posicionar corretamente
 **/
 export class CastleWall extends Wall {
-    constructor(x, y, z, material, width, height, depth, towerRadius, windowsConfig, merlonMaterial = material) {
-        super(x, y, z, material, width, height, depth, windowsConfig);
+    constructor(x, y, z, material, width, height, depth, towerRadius, windowsConfig, merlonMaterial = material, torchConfig = {}) {
+        super(x, y, z, material, width, height, depth, windowsConfig, torchConfig);
 
         this.towerRadius = towerRadius
         this.drawMerlons(width, depth, merlonMaterial)

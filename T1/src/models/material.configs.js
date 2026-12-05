@@ -256,7 +256,6 @@ export const materials = {
         opacity: 0.75,
         emissive: "#8899cc",
         emissiveIntensity: 0.4,
-        roughness: 0.5,
     }),
     tree: new THREE.MeshLambertMaterial({
         color: "#EB5E28"
