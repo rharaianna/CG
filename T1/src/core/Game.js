@@ -70,7 +70,7 @@ export class Game {
         this.scene = new THREE.Scene();
         this.world = new World(this.scene);
 
-        this.renderer = initRenderer('rgba(0, 0, 0, 0.69)', THREE.PCFShadowMap);
+        this.renderer = initRenderer('rgba(0, 0, 0)', THREE.PCFShadowMap);
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 1.0;
 

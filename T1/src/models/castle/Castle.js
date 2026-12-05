@@ -381,11 +381,15 @@ export class Castle extends Model {
         this.waterMovementArea = new MovementArea(scene, movementArea5Position, movementArea5Dimensions, 15, 15)
     
 
-        this.collisionDisabledGroup.add(this.secondFloorMovementArea.object)
-        this.collisionDisabledGroup.add(this.frontalTowerMovementArea.object)
-        this.collisionDisabledGroup.add(this.internalBuildingMovementArea.object)
-        this.collisionDisabledGroup.add(this.towerMovementArea.object)
-        this.collisionDisabledGroup.add(this.waterMovementArea.object)
+        const DEBUG_AREAS = false;
+
+        if (DEBUG_AREAS) {
+            this.collisionDisabledGroup.add(this.secondFloorMovementArea.box)
+            this.collisionDisabledGroup.add(this.frontalTowerMovementArea.box)
+            this.collisionDisabledGroup.add(this.internalBuildingMovementArea.box)
+            this.collisionDisabledGroup.add(this.towerMovementArea.box)
+            this.collisionDisabledGroup.add(this.waterMovementArea.box)
+        }
         
         const BRIDGE_Z = bCfg.bridgeDepth/2 + bCfg.bridgeDepth/6 + bCfg.bridgeDepth/4 + FRONTTOWER_Z
         const BRIDGE_Y = -bCfg.bridgeHeight/2+0.01
