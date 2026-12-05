@@ -1,13 +1,20 @@
 import * as THREE from 'three';
 
-const loader = new THREE.TextureLoader();
+const manager = new THREE.LoadingManager();
+const loader = new THREE.TextureLoader(manager);
 
-
+export const texturesReady = new Promise((resolve, reject) => {
+    manager.onLoad = resolve;
+    manager.onError = (url) => reject(
+        new Error(`Erro ao carregar textura: ${url}`)
+    );
+});
 
 
 const grassTexture = loader.load(
-    new URL('../../../assets/textures/grass.jpg', import.meta.url).href
+    new URL('../assets/textures/grass.jpg', import.meta.url).href
 );
+
 grassTexture.wrapS = THREE.RepeatWrapping;
 grassTexture.wrapT = THREE.RepeatWrapping;
 grassTexture.colorSpace = THREE.SRGBColorSpace;
@@ -29,12 +36,22 @@ export function createGrassMaterial(width = 12, depth = 12, tileSize = 12) {
 
 function loadTiledTexture(path, repeatX = 2, repeatY = 2, isColor = false) {
     const textureUrl = new URL(path, import.meta.url).href;
-    const texture = loader.load(textureUrl);
+
+    const texture = loader.load(
+        textureUrl,
+        () => {
+            console.log('Textura carregada:', path);
+        },
+        undefined,
+        (error) => {
+            console.error('Erro ao carregar textura:', path, error);
+        }
+    );
+
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     texture.repeat.set(repeatX, repeatY);
     texture.anisotropy = 8;
-    texture.generateMipmaps = true;
 
     if (isColor) {
         texture.colorSpace = THREE.SRGBColorSpace;
@@ -162,50 +179,50 @@ export function createSoilPathMaterial(repeatX, repeatY) {
 }
 
 const sandstoneColor = loadTiledTexture(
-    '../../assets/texture/bricks_0019_color_1k.jpg',
+    '../assets/textures/bricks_0019_color_1k.jpg',
     1, 1,
     true
 );
 
 const sandstoneRoughness = loadTiledTexture(
-    '../../assets/texture/bricks_0019_roughness_1k.jpg',
+    '../assets/textures/bricks_0019_roughness_1k.jpg',
     1, 1
 );
 
 const sandstoneHeight = loadTiledTexture(
-    '../../assets/texture/bricks_0019_height_1k.png',
+    '../assets/textures/bricks_0019_height_1k.png',
     1, 1
 );
 
 const roofColor = loadTiledTexture(
-    '../../assets/texture/Poliigon_WoodRoofShingle_7834_BaseColor.jpg',
+    '../assets/textures/Poliigon_WoodRoofShingle_7834_BaseColor.jpg',
     1, 1,
     true // cor sRGB
 );
 
 const roofRoughness = loadTiledTexture(
-    '../../assets/texture/Poliigon_WoodRoofShingle_7834_Roughness.jpg',
+    '../assets/textures/Poliigon_WoodRoofShingle_7834_Roughness.jpg',
     1, 1
 );
 
 const roofHeight = loadTiledTexture(
-    '../../assets/texture/Poliigon_WoodRoofShingle_7834_Displacement.png',
+    '../assets/textures/Poliigon_WoodRoofShingle_7834_Displacement.jpg',
     1, 1
 );
 
 const soilColor = loadTiledTexture(
-    '../../assets/texture/GroundDirtWeedsPatchy004_COL_1K.jpg',
+    '../assets/textures/GroundDirtWeedsPatchy004_COL_1K.jpg',
     1, 1,
     true // cor sRGB
 );
 
 const soilRoughness = loadTiledTexture(
-    '../../assets/texture/GroundDirtWeedsPatchy004_AO_1K.jpg',
+    '../assets/textures/GroundDirtWeedsPatchy004_AO_1K.jpg',
     1, 1
 );
 
 const soilHeight = loadTiledTexture(
-    '../../assets/texture/GroundDirtWeedsPatchy004_DISP_1K.png',
+    '../assets/textures/GroundDirtWeedsPatchy004_DISP_1K.jpg',
     1, 1
 );
 

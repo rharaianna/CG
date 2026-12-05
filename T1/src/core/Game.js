@@ -22,6 +22,8 @@ import { UI } from './UI.js';
 import { AudioManager } from './AudioManager.js';
 import { BEHAVIOR } from '../entity/enemy.enums.js';
 
+import { texturesReady } from "../models/material.configs.js";
+
 const STEPS_PER_FRAME = 3;
 const TIME_TO_SHOOT = 0.2;
 
@@ -602,6 +604,8 @@ export class Game {
 
         try {
             
+            await texturesReady;
+
             const entries = Object.entries(this.models);
 
             const loadedModels = await Promise.all(

@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { Water } from '../core/shaders/Water.js';
+import { Water } from '../assets/shaders/Water.js';
 
 export class WaterSurface {
     constructor(scene) {
         const normals = new THREE.TextureLoader().load(
-            '../assets/textures/NormalMapping/waternormals.jpg'
+            '../assets/shaders/waternormals.jpg'
         );
         normals.wrapS = THREE.RepeatWrapping;
         normals.wrapT = THREE.RepeatWrapping;
