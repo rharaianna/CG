@@ -14,7 +14,7 @@ export class Area extends Model {
         const area = new THREE.Mesh(area_geometry, this.material);
 
         const road_geometry = this.createShape((3.3 * width) / 2, (3.3 * depth) / 2, (3.2 * width) / 2, (3.2 * depth) / 2, (height/2)+0.04)
-        const road = new THREE.Mesh(road_geometry, materials.bricks)
+        const road = new THREE.Mesh(road_geometry, materials.castleSoilTrail)
 
         area.add(road)
 

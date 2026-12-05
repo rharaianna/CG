@@ -1,11 +1,14 @@
 import * as THREE from 'three';
 import { Water } from '../assets/shaders/Water.js';
+import { textureLoadingManager } from './material.configs.js';
 
 export class WaterSurface {
     constructor(scene) {
-        const normals = new THREE.TextureLoader().load(
-            '../assets/shaders/waternormals.jpg'
+        const normals = new THREE.TextureLoader(textureLoadingManager).load(
+            new URL('../assets/shaders/waternormals.jpg', import.meta.url).href
         );
+        //isso do new url ta mt estranho mas sem isso tmb nn funcionou
+
         normals.wrapS = THREE.RepeatWrapping;
         normals.wrapT = THREE.RepeatWrapping;
 

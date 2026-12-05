@@ -24,6 +24,7 @@ import { AudioManager } from './AudioManager.js';
 import { BEHAVIOR } from '../entity/enemy.enums.js';
 
 import { texturesReady } from "../models/material.configs.js";
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const STEPS_PER_FRAME = 3;
 const TIME_TO_SHOOT = 0.2;
@@ -190,7 +191,7 @@ export class Game {
         c.enableDamping = true;
         c.dampingFactor = 0.08;
         c.minDistance = radius * 0.4;
-        c.maxDistance = radius * 3;
+        c.maxDistance = radius;
         c.maxPolarAngle = Math.PI * 0.48;        // não deixa ir para baixo do chão
         c.autoRotateSpeed = 0.6;
 
@@ -639,6 +640,32 @@ export class Game {
 
             await texturesReady;
 
+
+            const gltf = await new GLTFLoader().loadAsync(
+                new URL('../assets/skybox/forest_clearing_1_top_skybox.glb', import.meta.url).href
+            );
+
+            gltf.scene.traverse((obj) => {
+                if (!obj.isMesh) return;
+
+                const material = Array.isArray(obj.material)
+                    ? obj.material[0]
+                    : obj.material;
+
+                if (material.map) {
+                    this.skyboxTexture = material.map;
+                }
+            });
+
+            if (this.skyboxTexture) {
+                this.skyboxTexture.mapping = THREE.EquirectangularReflectionMapping;
+                this.skyboxTexture.colorSpace = THREE.SRGBColorSpace;
+                this.skyboxTexture.needsUpdate = true;
+                this.scene.background = this.skyboxTexture;
+            }
+
+
+
             const entries = Object.entries(this.models);
 
             const loadedModels = await Promise.all(
@@ -801,9 +828,14 @@ export class Game {
 
     lighting() {
 
-        this.scene.background = new THREE.Color(
-            this.state.isDay ? 'rgb(139, 197, 228)' : 'rgb(5, 4, 8)'
-        );
+        if (this.skyboxTexture) {
+            this.scene.background = this.skyboxTexture;
+            this.scene.backgroundIntensity = this.state.isDay ? 1 : 0.02;
+        } else {
+            this.scene.background = new THREE.Color(
+                this.state.isDay ? 'rgb(139, 197, 228)' : 'rgb(5, 4, 8)'
+            );
+        }
 
         if (!this.dirLight) {
 
