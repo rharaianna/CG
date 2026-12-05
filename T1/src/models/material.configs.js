@@ -28,20 +28,6 @@ function loadTexture(path, isColor = false) {
     return texture;
 }
 
-function loadExrTexture(path, isColor = false) {
-    const textureUrl = new URL(path, import.meta.url).href;
-    const texture = exrLoader.load(textureUrl);
-
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.wrapT = THREE.RepeatWrapping;
-    texture.anisotropy = 8;
-
-    if (isColor) {
-        texture.colorSpace = THREE.SRGBColorSpace;
-    }
-
-    return texture;
-}
 
 function createTexturedMaterial(colorTex, roughTex, bumpTex, repeatX, repeatY, tintColor = '#ffffff') {
     const map = colorTex.clone();
