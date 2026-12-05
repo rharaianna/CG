@@ -239,10 +239,10 @@ export class Castle extends Model {
         const midTower2 = new MidTower(0, midTowerY, -midTowerZ, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, undefined, materials.castleMerlons, {altura: 8, posicoes: [0]});
 
         // direita
-        const midTower3 = new MidTower(midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons, false);
+        const midTower3 = new MidTower(midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons, {altura: 16, lado: -1, posicoes: [0]});
 
         //esquerda
-        const midTower4 = new MidTower(-midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons, false);
+        const midTower4 = new MidTower(-midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons,  {altura: 16, lado: 1, posicoes: [0]});
         
         //correções
         const desvio = mtCfg.depth / 2 - wCfg.depth / 2;
@@ -260,7 +260,7 @@ export class Castle extends Model {
         const FRONTTOWER_Y = ftCfg.height / 2;
         const FRONTTOWER_Z = wallZ;
 
-        const frontTower = new FrontTower(0, FRONTTOWER_Y, FRONTTOWER_Z, materials.castleTower, ftCfg.width, ftCfg.height, ftCfg.depth, ftCfg.bricks, doorWallConfig, materials.castleMerlons, {lados:[-1, 1], altura: 10});
+        const frontTower = new FrontTower(0, FRONTTOWER_Y, FRONTTOWER_Z, materials.castleTower, ftCfg.width, ftCfg.height, ftCfg.depth, ftCfg.bricks, doorWallConfig, materials.castleMerlons, {lado:-1, altura: 10});
         this.add(frontTower);
 
         // Portal
