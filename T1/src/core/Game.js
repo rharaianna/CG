@@ -7,6 +7,7 @@ import { PointerLockControls } from '../../../build/jsm/controls/PointerLockCont
 import { OrbitControls } from '../../../build/jsm/controls/OrbitControls.js';
 import { Gun } from '../models/Gun.js';
 import { Objects3D } from '../models/Objects3D.js';
+import { Torch } from '../models/structures/Torch.js';
 
 import { initRenderer } from '../../../libs/util/util.js';
 import { configureShadows } from '../utils/ShadowUtils.js';
@@ -90,6 +91,11 @@ export class Game {
         this.scene.add(this.playerCamera);
 
         this.audio = new AudioManager(this.playerCamera);
+
+        Torch.instances.forEach(({ fire }) => {
+            fire.castShadow = false;
+            fire.receiveShadow = false;
+        });
 
         this.crosshair = document.getElementById('crosshair');
 
