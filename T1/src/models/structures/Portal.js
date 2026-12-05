@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { Model } from "../Model.js";
 import { enemiesConfig } from "../../entity/enemy.config.js";
 import { KEYS_CONFIG } from "../../entity/key.config.js";
+import { EVENTS } from "../../core/events.enum.js";
 
 export class Portal extends Model {
     constructor(x, y, z, material, config = {}) {
@@ -85,7 +86,7 @@ export class Portal extends Model {
         this.object.add(this.lid);
     }
 
-    update(deltaTime, playerPosition) {
+    update(deltaTime, playerPosition, handleEvent) {
         if (!this.active) return;
         if (!playerPosition) return;
 
@@ -96,6 +97,10 @@ export class Portal extends Model {
         const distance = playerPosition.distanceTo(
             this.worldPosition
         );
+
+        if(distance < this.interactionDistance/2) {
+            handleEvent({ type: EVENTS.END_GAME, body: {}})
+        }
 
         // Perto: tampa desaparece.
         // Longe: tampa volta ao tamanho original.
@@ -149,4 +154,19 @@ export class Portal extends Model {
 
         this.object.add(this.lightBase);
     }
+
+    restart() {
+        this.active = false;
+        this.activeTime = 0;
+
+        // Restaura o tamanho da tampa.
+        this.currentRadius = this.radius;
+        this.lid.scale.set(1, 1, 1);
+
+        // Remove as luzes do portal, mas mantém o array.
+        this.lights.forEach(light => {
+            this.object.remove(light);
+        });
+    }
+
 }

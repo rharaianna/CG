@@ -129,7 +129,7 @@ export class Castle extends Model {
         };
 
         // mid wall paralela ao eixo Z
-        const midWallCeilRight = new Wall(MID_WALL_X, MID_WALL_Y, MID_WALL_Z, this.material, MID_WALL_WIDTH, MID_WALL_HEIGHT, MID_WALL_DEPTH, lateralDoors);
+        const midWallCeilRight = new Wall(MID_WALL_X, MID_WALL_Y, MID_WALL_Z, this.material, MID_WALL_WIDTH, MID_WALL_HEIGHT, MID_WALL_DEPTH, lateralDoors, {lados: [-1]});
         const midWallCeilLeft = new Wall(-MID_WALL_X, MID_WALL_Y, MID_WALL_Z, this.material, MID_WALL_WIDTH, MID_WALL_HEIGHT, MID_WALL_DEPTH, lateralDoors);
         
         midWallCeilRight.object.rotateY(THREE.MathUtils.degToRad(90));
@@ -163,15 +163,20 @@ export class Castle extends Model {
         };
         
         // Paredes principais
-        const wall1 = new CastleWall(0, wallY, wallZ, this.material, scaledWidth -tCfg.radius, wCfg.height, wCfg.depth, tCfg.radius, doorWallConfig, materials.castleMerlons);
-        const wall2 = new CastleWall(0, wallY, -wallZ, this.material, scaledWidth -tCfg.radius, wCfg.height, wCfg.depth, tCfg.radius, null, materials.castleMerlons);
+        // frente
+        const wall1 = new CastleWall(0, wallY, wallZ, this.material, scaledWidth -tCfg.radius, wCfg.height, wCfg.depth, tCfg.radius, doorWallConfig, materials.castleMerlons,  { lados: [-1], espacamento: 16 });
+        
+        // fundo
+        const wall2 = new CastleWall(0, wallY, -wallZ, this.material, scaledWidth -tCfg.radius, wCfg.height, wCfg.depth, tCfg.radius, null, materials.castleMerlons, false);
     
         // paredes posicionadas no X, paralelas ao Z (azul)
         // comprimento delas é a profundidade do terreno e rotacionadas
         // largura delas é a mesma profundidade do terreno e são rotacionadas
-        const wall3 = new CastleWall(wallX, wallY, 0, this.material, scaledDepth -tCfg.radius , wCfg.height, wCfg.depth, tCfg.radius, doorWallConfig, materials.castleMerlons);
+        // direita
+        const wall3 = new CastleWall(wallX, wallY, 0, this.material, scaledDepth -tCfg.radius , wCfg.height, wCfg.depth, tCfg.radius, doorWallConfig, materials.castleMerlons, {lados: [-1]});
         
         // lado da parede com detalhes
+        // esquerda
         const wall4 = new CastleWall(-wallX, wallY, -scaledDepth / 4 + tCfg.radius/2 , this.material, scaledDepth / 2 - mtCfg.width / 2, wCfg.height, wCfg.depth, tCfg.innerRadius, null, materials.castleMerlons);
         // empurro ela pro local correto 
         wall4.object.translateZ(-mtCfg.width / 4);
@@ -229,9 +234,15 @@ export class Castle extends Model {
         });
         
         // Torres intermediárias
-        const midTower2 = new MidTower(0, midTowerY, -midTowerZ, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, undefined, materials.castleMerlons);
-        const midTower3 = new MidTower(midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons);
-        const midTower4 = new MidTower(-midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons);
+        
+        //fundo
+        const midTower2 = new MidTower(0, midTowerY, 1 -midTowerZ, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, undefined, materials.castleMerlons, {altura: 8, posicoes: [0]});
+
+        // direita
+        const midTower3 = new MidTower(-1 + midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons, {altura: 16, lado: -1, posicoes: [0]});
+
+        //esquerda
+        const midTower4 = new MidTower(1 -midTowerX, midTowerY, 0, materials.castleTower, mtCfg.width, mtCfg.height, mtCfg.depth, mtCfg.bricks, doorWallConfig, materials.castleMerlons,  {altura: 16, lado: 1, posicoes: [0]});
         
         //correções
         const desvio = mtCfg.depth / 2 - wCfg.depth / 2;
@@ -249,7 +260,7 @@ export class Castle extends Model {
         const FRONTTOWER_Y = ftCfg.height / 2;
         const FRONTTOWER_Z = wallZ;
 
-        const frontTower = new FrontTower(0, FRONTTOWER_Y, FRONTTOWER_Z, materials.castleTower, ftCfg.width, ftCfg.height, ftCfg.depth, ftCfg.bricks, doorWallConfig, materials.castleMerlons);
+        const frontTower = new FrontTower(0, FRONTTOWER_Y, FRONTTOWER_Z, materials.castleTower, ftCfg.width, ftCfg.height, ftCfg.depth, ftCfg.bricks, doorWallConfig, materials.castleMerlons, {lado:-1, altura: 10});
         this.add(frontTower);
 
         // Portal
@@ -269,7 +280,7 @@ export class Castle extends Model {
                     depth: rCfg.receptacle_width,
                 },
                 portal: {
-                    radius: pCfg.base_radius/5,
+                    radius: pCfg.base_radius/2,
                     height: 0.5 * cfgScale,
                     interactionDistance: 5 * cfgScale,
                     animationSpeed: 5,
@@ -359,19 +370,33 @@ export class Castle extends Model {
         const movementArea4Position = new Vector3(-towerX, y + movementArea4Dimensions.height, -towerZ)
         this.towerMovementArea = new MovementArea(scene, movementArea4Position, movementArea4Dimensions, 15, 15)
     
-        this.collisionDisabledGroup.add(this.secondFloorMovementArea.object)
-        this.collisionDisabledGroup.add(this.frontalTowerMovementArea.object)
-        this.collisionDisabledGroup.add(this.internalBuildingMovementArea.object)
-        this.collisionDisabledGroup.add(this.towerMovementArea.object)
+        // inimigo na torre redonda
+        const movementArea5Dimensions = {
+            width: 200,
+            depth: 20,
+            height: 1,
+        }
+
+        const movementArea5Position = new Vector3(0, y + movementArea5Dimensions.height/2, 135)
+        this.waterMovementArea = new MovementArea(scene, movementArea5Position, movementArea5Dimensions, 15, 15)
+    
+
+        const DEBUG_AREAS = false;
+
+        if (DEBUG_AREAS) {
+            this.collisionDisabledGroup.add(this.secondFloorMovementArea.box)
+            this.collisionDisabledGroup.add(this.frontalTowerMovementArea.box)
+            this.collisionDisabledGroup.add(this.internalBuildingMovementArea.box)
+            this.collisionDisabledGroup.add(this.towerMovementArea.box)
+            this.collisionDisabledGroup.add(this.waterMovementArea.box)
+        }
         
         const BRIDGE_Z = bCfg.bridgeDepth/2 + bCfg.bridgeDepth/6 + bCfg.bridgeDepth/4 + FRONTTOWER_Z
         const BRIDGE_Y = -bCfg.bridgeHeight/2+0.01
 
-        const bridge = new Bridge(0, BRIDGE_Y, BRIDGE_Z, createGrassMaterial(bCfg.brigdeWitdh, bCfg.bridgeDepth), bCfg.brigdeWitdh, bCfg.bridgeHeight, bCfg.bridgeDepth)
+        const bridge = new Bridge(0, BRIDGE_Y, BRIDGE_Z, createGrassMaterial(bCfg.brigdeWitdh, bCfg.bridgeDepth), bCfg.brigdeWitdh, bCfg.bridgeHeight, bCfg.bridgeDepth, FRONTTOWER_Z, scaledDepth)
         this.add(bridge)
 
-        const torch = new Torch(0 , 0 , 0, null)
-        this.add(torch)
     } 
 
     addDoor(config) {
@@ -427,11 +452,16 @@ export class Castle extends Model {
     }
 
     update(deltaTime, playerPosition, isPlayerMoving, handleEvent) {
-        this.doors.forEach(door => door.update(deltaTime, playerPosition))
-        this.portals.forEach(portal => portal.update(deltaTime, playerPosition))
+        this.doors.forEach(door => door.update(deltaTime, playerPosition, handleEvent))
+        this.portals.forEach(portal => portal.update(deltaTime, playerPosition, handleEvent))
         
         // refatorar => portal vai receber atualização do pedestal 
         this.pedestal.update(deltaTime, playerPosition, handleEvent)
+    }
+
+    restart() {
+        this.portals.forEach(portal => portal.restart())
+        this.pedestal.restart()
     }
 
     // Cria as 4 torres dos cantos do castelo, posicionadas e rotacionadas.
@@ -462,12 +492,15 @@ export class Castle extends Model {
                 pocketDepth,
                 ceilY,
                 ceilHeight,
-                merlonMaterial
+                merlonMaterial,
             );
 
             if (rotY !== 0) {
                 tower.object.rotateY(THREE.MathUtils.degToRad(rotY));
             }
+
+            //tower.addTorches({altura: 17, angulos: [-45]})
+            tower.addInnerTorches({altura: 5, angulos: [135]})
 
             this.add(tower);
             return tower;

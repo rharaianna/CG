@@ -5,7 +5,7 @@ export const config = {
     MAIN_HOUSE: {
         floor_material: materials.light_wood,
         wall_material: materials.light_wood,
-        roof_material: materials.roof_brick,
+        roof_material: materials.castleRoof,
         WIDTH: 10,
         DEPTH: 10,
         HEIGHT: 5,
@@ -29,7 +29,7 @@ export const config = {
     SECOND_HOUSE: {
         floor_material: materials.light_wood,
         wall_material: materials.moss_brick,
-        roof_material: materials.blue,
+        roof_material: materials.castleRoof2,
         WIDTH: 7,
         DEPTH: 7,
         HEIGHT: 20,

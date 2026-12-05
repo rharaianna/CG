@@ -8,6 +8,7 @@ import { config as houseConfig } from '../models/buildings/house.config.js';
 import { Area } from '../models/structures/Area.js';
 import { Forest } from '../models/structures/Forest.js';
 import { WaterSurface } from '../models/WaterSurface.js';
+import { Torch } from '../models/structures/Torch.js';
 
 export class World {
     constructor(scene) {
@@ -47,6 +48,7 @@ export class World {
         this.area = new Area(0, this.AREA_HEIGHT/2 + 0.01, 0, materials.grass, this.AREA_WIDTH, this.AREA_HEIGHT, this.AREA_DEPTH)
         this.area.object.rotateX(-Math.PI / 2);
         this.forest = new Forest(this.FLOOR_Y + 0.01, this.AREA_WIDTH, this.AREA_DEPTH)
+        this.fireTimer = new THREE.Timer();
         
         this.house1 = new House(
             scene, 
@@ -83,9 +85,14 @@ export class World {
     update(deltaTime, playerPosition, isPlayerMoving, handleEvent) {
         this.castle.update(deltaTime, playerPosition, isPlayerMoving, handleEvent)
         this.water.update(deltaTime);
+        Torch.instances.forEach(torch => torch.update(this.fireTimer));
     }
 
     getInicialPosition() {
         return new THREE.Vector3(0, this.FLOOR_Y, 0)
+    }
+
+    restart() {
+        this.castle.restart()
     }
 }

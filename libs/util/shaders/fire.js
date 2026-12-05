@@ -19,6 +19,7 @@ export default class Fire extends THREE.Mesh {
          depthTest: true
       });
 
+      ///home/isinha/cg/trabalho/CG/libs/util/shaders/fire.js
       // initialize uniforms 
       fireMaterial.uniforms.fireTex.value = fireTex;
       fireMaterial.uniforms.invModelMatrix.value = new THREE.Matrix4();
