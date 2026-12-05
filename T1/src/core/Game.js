@@ -463,11 +463,10 @@ export class Game {
                     [0.5, 1]
                 ]
             ),
-    
+
             this.audio.load(
                 'player_damage',
-                'src/assets/sounds/real_player_damage.mp3',
-                //'src/assets/sounds/player_damage.mp3',
+                'src/assets/sounds/player_damage.mp3',
                 false,
                 0.8,
             ),
@@ -481,15 +480,32 @@ export class Game {
                     [3, 5]
                 ]
             ),
+            
+            this.audio.load(
+                'tree_shoot',
+                'src/assets/sounds/tree_dead.mp3',
+                false,
+                0.5,
+                [
+                    [3, 3.5]
+                ]
+            ),
     
             this.audio.load(
                 'ghost_damage',
                 'src/assets/sounds/ghost_damage.mp3',
                 false,
                 0.5,
+            ),
+            
+            this.audio.load(
+                'ghost_shoot',
+                'src/assets/sounds/ghost_shoot.mp3',
+                false,
+                0.5,
                 [
-                    [1, 1.5]
-                ]
+                    [0.5, 1.5]
+                ],
             ),
     
             this.audio.load(
@@ -614,7 +630,7 @@ export class Game {
             this.gun = new Gun(
                 this.playerCamera,
                 this.models.crossbow,
-                this.models.arrow
+                this.models.arrow,
             );
 
             //this.playerCamera.add(this.gun.object);
@@ -1189,7 +1205,7 @@ export class Game {
         this.player.life -= damage;
 
         this.audio.play("player_damage", {
-            pitch: ((this.player.life + 5) / 5)
+            pitch: 1.3
         });
 
         if (this.player.life <= 0) {
@@ -1234,7 +1250,7 @@ export class Game {
             case EVENTS.OPEN_GATE:
                 return this.handleOpenGate(body);
             
-                case EVENTS.SWITCH_DOOR:
+            case EVENTS.SWITCH_DOOR:
                 return this.handleSwitchDoor(body);
 
             case EVENTS.START_GAME:
@@ -1278,7 +1294,11 @@ export class Game {
         if (this.state.isInvincible)
             return;
 
-        const { bullet } = body;
+        const { bullet, behavior } = body;
+
+        if(behavior == BEHAVIOR.FLYING)
+            this.audio.play("ghost_shoot", { fadeOut: 0.1, pitch: 1.5, fadeOut: 0.1 })
+        else this.audio.play("tree_shoot", { fadeOut: 0.1, fadeOut: 0.1 })
 
         bullet.mesh.visible = true;
         this.bullets.push(bullet);
@@ -1356,7 +1376,7 @@ export class Game {
         return new Enemy(this.scene, area, {
             ...config,
             model: this.models[config.model],
-            bulletModel: this.models.crossbow,
+            bulletModel: this.models[config.bulletModel],
         });
     }
 

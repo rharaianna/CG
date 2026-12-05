@@ -252,14 +252,22 @@ export const materials = {
     }),
     ghost: new THREE.MeshLambertMaterial({
         color: "#dde6ff",
-        transparent: !true,
         opacity: 0.75,
         emissive: "#8899cc",
-        emissiveIntensity: 0.4,
-        roughness: 0.5,
+        emissiveIntensity: 0.9,
+        roughness: 0.8,
     }),
     tree: new THREE.MeshLambertMaterial({
-        color: "#EB5E28"
+        color: "#EB5E28",
+        roughness: 0.8,
+        emissiveIntensity: 0.4,
+    }),
+    tree_bullet: new THREE.MeshLambertMaterial({
+        color: "#833517",
+        roughness: 0.8,
+        emissive: "#8c4222",
+        emissiveIntensity: 1,
+        roughness: 0.2,
     }),
     orange: new THREE.MeshLambertMaterial({
         color: "#EB5E28"

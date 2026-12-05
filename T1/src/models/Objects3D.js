@@ -94,11 +94,11 @@ export class Objects3D {
     }
 
     loadGreyStone() {
-        return this.loadFBX(GREY_STONE_PATH, null, 1, false)
+        return this.loadFBX(GREY_STONE_PATH, materials.ghost, 1, false)
     }
 
     loadBareBranch() {
-        return this.loadFBX(BARE_BRANCH_PATH, null, 1, false)
+        return this.loadFBX(BARE_BRANCH_PATH, materials.tree_bullet, 1, false)
     }
 
 
