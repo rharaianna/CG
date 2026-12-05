@@ -76,16 +76,12 @@ export class Torch extends Model {
         this.light.position.copy(tip);
         this.light.position.y += 1;
 
-        this.object.add(this.fire);
+        this.light = new THREE.PointLight('#ff8a30', LIGHT_INTENSITY, 15, 2);
+        this.light.position.copy(tip);
+        this.light.position.y += 1;
+        this.light.castShadow = false;   // sombra em várias luzes pontuais não é viável
 
-        this.light = null;
-        if (totalLuzes < MAX_LUZES) {
-            totalLuzes++;
-            this.light = new THREE.PointLight('#ff8a30', LIGHT_INTENSITY, 15, 2);
-            this.light.position.copy(tip);
-            this.light.position.y += 1;
-            this.object.add(this.light);
-        }
+        this.object.add(this.fire, this.light);
 
         this.object.scale.setScalar(size);
         this.object.rotation.y = rotationY;
@@ -93,7 +89,6 @@ export class Torch extends Model {
 
     update(timer) {
         this.fire.update(timer);
-        if (!this.light) return;
 
         const t = timer.getElapsed() + this.seed;
         this.light.intensity = LIGHT_INTENSITY * (1 + 0.12 * Math.sin(t * 11) + 0.08 * Math.sin(t * 23));
@@ -148,6 +143,23 @@ export class Torch extends Model {
                 -alturaTorre / 2 + altura - 5 * size,
                 Math.sin(a) * r,
                 material, size, -a
+            );
+            parent.add(torch.object);
+            return torch;
+        });
+    }
+
+    static addInsideRound(parent, material, { raioInterno, base, angulos = [0, 180], altura = 3, size = 0.4 }) {
+        return angulos.map(graus => {
+            const a = THREE.MathUtils.degToRad(graus);
+            const r = raioInterno - 2 * size;   // afasta da parede, para dentro
+
+            const torch = new Torch(
+                Math.cos(a) * r,
+                base + altura - 5 * size,       // altura a partir do piso
+                Math.sin(a) * r,
+                material, size,
+                Math.PI - a                     // inclina para o centro
             );
             parent.add(torch.object);
             return torch;

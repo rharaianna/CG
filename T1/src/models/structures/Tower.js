@@ -86,11 +86,30 @@ export class Tower extends Model {
         this.object.add(cylinder)
         this.object.add(floor)
         this.object.add(ceil)
+
+        this.material = material;
+        this.oca = !!config && innerRadius > 0;
+        this.raioInterno = Math.min(innerRadius, radius - 0.1);
+        this.pisoY = floor.position.y + ceilHeight / 2;   // topo do piso interno
+        this.torches = [];
     }
 
     addTorches(config = {}) {
         this.torches = Torch.addToRound(this.object, this.material, {
             raio: this.raio, alturaTorre: this.altura, ...config
         });
+    }
+
+    addInnerTorches(config = {}) {
+        if (!this.oca) {
+            console.warn("Torre maciça: não há interior para colocar tochas");
+            return;
+        }
+
+        this.torches.push(...Torch.addInsideRound(this.object, this.material, {
+            raioInterno: this.raioInterno,
+            base: this.pisoY,
+            ...config
+        }));
     }
 }

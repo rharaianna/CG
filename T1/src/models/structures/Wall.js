@@ -96,33 +96,39 @@ export class Wall extends Model {
         return mesh
     }
 
-    addTorches(windowsConfig, { espacamento = 12, altura = 7, lados = [1], size = 0.4 } = {}) {
-        // a espessura é sempre a menor dimensão horizontal
+    addTorches(windowsConfig, { espacamento = 30, altura = 7, lados = [1], size = 0.4, posicoes } = {}) {
         const alongX = this.width >= this.depth;
         const comprimento = alongX ? this.width : this.depth;
         const espessura = alongX ? this.depth : this.width;
 
-        // parede baixa demais não recebe tocha
-        if (this.height < altura + 3) return;
+        // a tocha (com a chama) precisa caber na parede
+        if (this.height < altura + 6.6 * size) return;
 
-        const quantidade = Math.floor(comprimento / espacamento);
-        const passo = comprimento / (quantidade + 1);
-        const y = -this.height / 2 + altura - 5 * size;
-
-        for (const lado of lados) {
-            const fora = lado * (espessura / 2 + 2 * size);
+        let lista = posicoes;
+        if (!lista) {
+            const quantidade = Math.floor(comprimento / espacamento);
+            const passo = comprimento / (quantidade + 1);
+            lista = [];
 
             for (let i = 1; i <= quantidade; i++) {
                 const ao = -comprimento / 2 + passo * i;
 
-                // não coloca tocha em cima do portão
-                if (alongX && windowsConfig?.portao &&
-                    Math.abs(ao - (windowsConfig.offsetX ?? 0)) < windowsConfig.larguraPortao / 2 + 1) continue;
+                const noPortao = alongX && windowsConfig?.portao &&
+                    Math.abs(ao - (windowsConfig.offsetX ?? 0)) < windowsConfig.larguraPortao / 2 + 2 * size;
 
-                const rotationY = alongX
-                    ? (lado > 0 ? -Math.PI / 2 : Math.PI / 2)
-                    : (lado > 0 ? 0 : Math.PI);
+                if (!noPortao) lista.push(ao);
+            }
+        }
 
+        const y = -this.height / 2 + altura - 5 * size;
+
+        for (const lado of lados) {
+            const fora = lado * (espessura / 2 + 2 * size);
+            const rotationY = alongX
+                ? (lado > 0 ? -Math.PI / 2 : Math.PI / 2)
+                : (lado > 0 ? 0 : Math.PI);
+
+            for (const ao of lista) {
                 const torch = new Torch(
                     alongX ? ao : fora, y, alongX ? fora : ao,
                     this.material, size, rotationY

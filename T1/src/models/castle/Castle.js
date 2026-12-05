@@ -471,12 +471,15 @@ export class Castle extends Model {
                 pocketDepth,
                 ceilY,
                 ceilHeight,
-                merlonMaterial
+                merlonMaterial,
             );
 
             if (rotY !== 0) {
                 tower.object.rotateY(THREE.MathUtils.degToRad(rotY));
             }
+
+            //tower.addTorches({altura: 17, angulos: [-45]})
+            tower.addInnerTorches({altura: 5, angulos: [135]})
 
             this.add(tower);
             return tower;
