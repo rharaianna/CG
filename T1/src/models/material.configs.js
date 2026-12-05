@@ -1,13 +1,19 @@
 import * as THREE from 'three';
 
-const manager = new THREE.LoadingManager();
-const loader = new THREE.TextureLoader(manager);
+// Manager: acompanha quantos arquivos estão carregando e quantos já terminaram
+export const textureLoadingManager = new THREE.LoadingManager();
 
-export const texturesReady = new Promise((resolve, reject) => {
-    manager.onLoad = resolve;
-    manager.onError = (url) => reject(
-        new Error(`Erro ao carregar textura: ${url}`)
-    );
+// Loader: é quem realmente carrega as imagens de textura.
+// Ao passar o manager, ele avisa o manager sobre cada arquivo que carrega.
+const loader = new THREE.TextureLoader(textureLoadingManager);
+
+// Promise: fica "pendente" até todas as texturas terminarem de carregar
+export const texturesReady = new Promise((resolve) => {
+
+    // Quando o manager terminar de carregar TUDO, chama o resolve,
+    // e isso libera quem estiver esperando com "await texturesReady"
+    textureLoadingManager.onLoad = resolve;
+
 });
 
 
