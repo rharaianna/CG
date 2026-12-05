@@ -35,6 +35,9 @@ const MAX_LOCK_RETRIES = 3;
 export class Game {
     constructor() {
 
+        this.ui = new UI((ev) => this.handleEvent(ev));
+        this.state = new State(this.ui);
+
         this.scene = new THREE.Scene();
         this.world = new World(this.scene);
 
@@ -42,11 +45,9 @@ export class Game {
         this.renderer = initRenderer('rgba(0, 0, 0, 0.69)', THREE.PCFShadowMap);
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 1.0;
-        //this.state = new State();
-        //this.lighting()
 
-        this.ui = new UI((ev) => this.handleEvent(ev));
-        this.state = new State(this.ui);
+        // já começa na tela de carregamento (LOADING precisa existir em GAME_STATES)
+        this.state.change(GAME_STATES.LOADING);
 
         this.lighting();
 
@@ -86,7 +87,7 @@ export class Game {
 
             appleTree: this.objects.loadAppleTree(),
             autumnTree: this.objects.loadAutumnTree(),
-        }
+        };
 
         this.scene.add(this.playerCamera);
 
@@ -207,6 +208,8 @@ export class Game {
     }
 
     onCanvasClick() {
+        if (!this.ready) return;
+
         const s = this.state.current;
 
         if (s === GAME_STATES.START ||
@@ -246,7 +249,7 @@ export class Game {
         clearTimeout(this.lockTimer);
     }
 
-    // unlock feito pelo código (troca de câmera, morte, restart): não gera cooldown
+    // unlock feito pelo código (troca de câmera, morte, fim, restart): não gera cooldown
     releaseLock() {
         if (!this.pointerControls.isLocked) return;
         this.expectingUnlock = true;
@@ -257,14 +260,19 @@ export class Game {
         this.wantsLock = false;
         this.lockRetries = 0;
 
-        // segurança: se o lock chegou mas não queremos mais o player
-        if (this.cameraMode !== CAMERA.PLAYER) {
+        const s = this.state.current;
+        const canPlay = s === GAME_STATES.START ||
+                        s === GAME_STATES.PAUSED ||
+                        s === GAME_STATES.PLAYING;
+
+        // lock chegou fora de hora (câmera orbital, morte, fim, loading):
+        // devolve o mouse
+        if (this.cameraMode !== CAMERA.PLAYER || !canPlay) {
             this.releaseLock();
             return;
         }
 
-        const s = this.state.current;
-        if (s === GAME_STATES.START || s === GAME_STATES.PAUSED) {
+        if (s !== GAME_STATES.PLAYING) {
             this.state.change(GAME_STATES.PLAYING);
         }
     }
@@ -277,7 +285,7 @@ export class Game {
         }
 
         // só pausa se o unlock NÃO foi intencional
-        // (troca de câmera, morte e restart mudam cameraMode/state antes de dar unlock)
+        // (troca de câmera, morte, fim e restart mudam cameraMode/state antes de dar unlock)
         if (this.state.current === GAME_STATES.PLAYING &&
             this.cameraMode === CAMERA.PLAYER) {
             this.state.change(GAME_STATES.PAUSED);
@@ -310,7 +318,7 @@ export class Game {
         this.canShoot = active;
         this.timerToShoot = 0;
         //this.gun.object.visible = active;
-        this.crosshair.style.display = active ? '' : 'none';
+        if (this.crosshair) this.crosshair.style.display = active ? '' : 'none';
     }
 
     enterPlayerMode() {
@@ -393,7 +401,7 @@ export class Game {
             this.world.castle.internalBuildingMovementArea,
             enemiesConfig.WALKING_FIRST
         );
-        
+
         this.enemy5 = this.createEnemy(
             this.world.castle.waterMovementArea,
             enemiesConfig.WATER_ENEMY
@@ -430,7 +438,7 @@ export class Game {
                     [1, 3],
                 ]
             ),
-    
+
             this.audio.load(
                 'close_door',
                 'src/assets/sounds/door.mp3',
@@ -442,14 +450,14 @@ export class Game {
                     [17, 18],
                 ]
             ),
-    
+
             this.audio.load(
                 'ending',
                 'src/assets/sounds/ending.mp3',
                 true,
                 0.5,
             ),
-    
+
             this.audio.load(
                 'pedestal_active',
                 'src/assets/sounds/besta_load.mp3',
@@ -459,7 +467,7 @@ export class Game {
                     [17, 40]
                 ]
             ),
-    
+
             this.audio.load(
                 'tree_damage',
                 'src/assets/sounds/tree_damage.mp3',
@@ -469,7 +477,7 @@ export class Game {
                     [0.5, 1]
                 ]
             ),
-    
+
             this.audio.load(
                 'player_damage',
                 'src/assets/sounds/real_player_damage.mp3',
@@ -477,7 +485,7 @@ export class Game {
                 false,
                 0.8,
             ),
-    
+
             this.audio.load(
                 'tree_dead',
                 'src/assets/sounds/tree_dead.mp3',
@@ -487,7 +495,7 @@ export class Game {
                     [3, 5]
                 ]
             ),
-    
+
             this.audio.load(
                 'ghost_damage',
                 'src/assets/sounds/ghost_damage.mp3',
@@ -497,21 +505,21 @@ export class Game {
                     [1, 1.5]
                 ]
             ),
-    
+
             this.audio.load(
                 'ghost_dead',
                 'src/assets/sounds/ghost.mp3',
                 false,
                 0.5,
             ),
-    
+
             this.audio.load(
                 'key_collected',
                 'src/assets/sounds/key_collected.mp3',
                 false,
                 1,
             ),
-    
+
             this.audio.load(
                 'key_floating',
                 'src/assets/sounds/key_floating.mp3',
@@ -523,7 +531,7 @@ export class Game {
                 5,
                 10
             ),
-    
+
             this.audio.load(
                 'key_on_pedestal',
                 'src/assets/sounds/key_on_pedestal.mp3',
@@ -535,14 +543,14 @@ export class Game {
                 5,
                 10
             ),
-    
+
             this.audio.load(
                 'key_putted',
                 'src/assets/sounds/key_putted.mp3',
                 false,
                 0.2,
             ),
-            
+
             this.audio.load(
                 'symphony',
                 'src/assets/sounds/symphony.mp3',
@@ -554,7 +562,7 @@ export class Game {
                 5,
                 5
             ),
-    
+
             this.audio.load(
                 'open_gate',
                 'src/assets/sounds/open_gate.mp3',
@@ -564,7 +572,7 @@ export class Game {
                     [1, 7]
                 ]
             ),
-    
+
             this.audio.load(
                 'shoot',
                 'src/assets/sounds/besta_shoot.mp3',
@@ -575,14 +583,14 @@ export class Game {
                     [0.8, 1]
                 ]
             ),
-    
+
             this.audio.load(
                 'load_besta',
                 'src/assets/sounds/besta_load.mp3',
                 true,
                 1,
             ),
-    
+
             this.audio.load(
                 'walking',
                 'src/assets/sounds/walking.mp3',
@@ -597,13 +605,13 @@ export class Game {
                     [10, 10.5],
                 ]
             ),
-        ])
+        ]);
     }
 
     async checkIsReady() {
 
         try {
-            
+
             await texturesReady;
 
             const entries = Object.entries(this.models);
@@ -617,6 +625,20 @@ export class Game {
 
             this.models = Object.fromEntries(loadedModels);
 
+            for (const [name, model] of Object.entries(this.models)) {
+                if (!model) console.error(`Modelo "${name}" veio undefined do Objects3D`);
+            }
+            console.log('models:', this.models);
+
+            // a floresta só pode ser plantada depois que os modelos carregaram
+            this.world.forest.plant(this.models);
+            configureShadows(this.world.forest.trees);
+
+            // Se as árvores precisarem de colisão, reconstrua o octree aqui
+            // (o Player guarda a referência ao mesmo objeto):
+            // this.worldOctree.clear();
+            // this.worldOctree.fromGraphNode(this.world.collisionEnabledGroup);
+
             this.gun = new Gun(
                 this.playerCamera,
                 this.models.crossbow,
@@ -624,25 +646,25 @@ export class Game {
             );
 
             //this.playerCamera.add(this.gun.object);
-
             //configureShadows(this.gun.object);
 
             this.setPlayerView(false);   // arma e mira escondidas na vista aérea
-            
+
             await this.loadAllAudios();
 
             this.createEnemies();
-
 
             this.ready = true;
 
             // loop sempre ligado: a câmera orbital precisa aparecer no START
             this.renderer.setAnimationLoop(() => this.render());
 
+            // LOADING -> START
             this.state.change(GAME_STATES.START);
 
         } catch (error) {
             console.error("Erro ao inicializar modelos:", error);
+            this.ui.showError?.(error);
         }
     }
 
@@ -657,6 +679,7 @@ export class Game {
     player_killed() {
         this.cancelLockRequest();
         this.state.change(GAME_STATES.DEAD);   // estado ANTES do unlock
+        this.setPlayerView(false);
         this.releaseLock();
     }
 
@@ -674,15 +697,23 @@ export class Game {
     resume() {
         if (this.state.current !== GAME_STATES.PAUSED) return;
 
-        this.cameraMode = CAMERA.PLAYER;
-        this.requestLock();                     // o evento 'lock' volta para PLAYING
+        // restaura câmera, controles, mira e pede o lock;
+        // o evento 'lock' volta o estado para PLAYING
+        this.enterPlayerMode();
     }
 
     ending() {
         if (!this.readyToFinish)
             return;
 
-        this.state.change(GAME_STATES.END);
+        // evita disparar o final mais de uma vez
+        if (this.state.current === GAME_STATES.END)
+            return;
+
+        this.cancelLockRequest();
+        this.state.change(GAME_STATES.END);    // estado ANTES do unlock
+        this.setPlayerView(false);
+        this.releaseLock();                    // devolve o mouse
 
         this.audio.play("ending", {
             pitch: 0.8,
@@ -692,6 +723,8 @@ export class Game {
     restart() {
         // 1. Para os controles e áudios
         this.cancelLockRequest();
+        this.expectingUnlock = false;
+        this.lockRetries = 0;
         this.audio.clear();
 
         // 2. Remove as chaves que ainda estão no cenário
@@ -819,23 +852,6 @@ export class Game {
         this.enemies.forEach(enemy => enemy.setEnabled(enemiesEnabled));
     }
 
-    start(){
-        this.renderer.setAnimationLoop(() => {
-            if(!this.ready){
-                if(!this.checkModelsLoading()) return 
-
-                this.world.forest.plant(this.models)
-                configureShadows(this.world.forest.trees)
-                
-                this.ready = true 
-            }
-            this.render()
-        })
-    }
-
-    togglePlayerControl() {
-        this.pointerControlsOn = !this.pointerControlsOn
-    }
     // ------------------------------------------------------------------
     // Loop
     // ------------------------------------------------------------------
@@ -1223,7 +1239,7 @@ export class Game {
     // função para organizar melhor os eventos do jogo
     // criado pra tratar caso do receptáculo consumir as chaves
     handleEvent(event) {
-        
+
         const { type, body } = event;
 
         switch (type) {
@@ -1239,8 +1255,8 @@ export class Game {
 
             case EVENTS.OPEN_GATE:
                 return this.handleOpenGate(body);
-            
-                case EVENTS.SWITCH_DOOR:
+
+            case EVENTS.SWITCH_DOOR:
                 return this.handleSwitchDoor(body);
 
             case EVENTS.START_GAME:
@@ -1329,24 +1345,23 @@ export class Game {
     }
 
     handleSwitchDoor(body) {
-        const { open } = body
+        const { open } = body;
 
-        if(open) {
-            this.audio.stop("close_door")
+        if (open) {
+            this.audio.stop("close_door");
             this.audio.play("open_door", {
                 pitch: 0.7,
                 fadeIn: 0.5,
                 fadeOut: 0.5
-            })
+            });
         }
         else {
-            
-            this.audio.stop("open_door")
+            this.audio.stop("open_door");
             this.audio.play("close_door", {
                 pitch: 0.7,
                 fadeIn: 0.5,
                 fadeOut: 0.5
-            })
+            });
         }
     }
 

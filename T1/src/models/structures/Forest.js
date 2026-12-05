@@ -100,7 +100,7 @@ export class Forest {
         // normalização do modelo (feita 1 vez por tipo, não por árvore)
         const norms = {}
         for (const type of TREE_TYPES) {
-            const root = models[type].object
+            const root = models[type]
             root.updateMatrixWorld(true)
 
             const box = new THREE.Box3().setFromObject(root)
@@ -121,7 +121,7 @@ export class Forest {
 
         for (const [key, spots] of chunks) {
             const type = key.split('|')[0]
-            const root = models[type].object
+            const root = models[type]
 
             root.traverse((child) => {
                 if (!child.isMesh) return
