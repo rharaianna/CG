@@ -7,6 +7,7 @@ import { PointerLockControls } from '../../../build/jsm/controls/PointerLockCont
 import { OrbitControls } from '../../../build/jsm/controls/OrbitControls.js';
 import { Gun } from '../models/Gun.js';
 import { Objects3D } from '../models/Objects3D.js';
+import { Torch } from '../models/structures/Torch.js';
 
 import { initRenderer } from '../../../libs/util/util.js';
 import { configureShadows } from '../utils/ShadowUtils.js';
@@ -56,6 +57,9 @@ export class Game {
         this.orbitControls.enabled = false;
         this.orbitControls.update();
 
+        this.playerCamera.layers.enable(1);
+        this.orbitCamera.layers.enable(1);
+
         this.objects = new Objects3D(this.scene)
 
         this.models = {
@@ -77,6 +81,11 @@ export class Game {
 
         configureShadows(this.gun.object);
         //this.playerCamera.add(this.gun.object);
+
+        Torch.instances.forEach(({ fire }) => {
+            fire.castShadow = false;
+            fire.receiveShadow = false;
+        });
 
         this.crosshair = document.getElementById('crosshair');
 

@@ -5,7 +5,7 @@ import { createStoneMaterial } from "../material.configs.js";
 import { Torch } from "./Torch.js";
 
 export class Wall extends Model {
-    constructor(x, y, z, material, width, height, depth, windowsConfig) {
+    constructor(x, y, z, material, width, height, depth, windowsConfig, torchConfig = {}) {
         super(x, y, z, material);
 
         this.x = x;
@@ -24,8 +24,7 @@ export class Wall extends Model {
         this.object.add(mesh)
 
         this.torches = [];
-        this.addTorches({ quanticdade: 4, altura: 4, lado: 1 });
-
+        if (torchConfig !== false) this.addTorches(windowsConfig, torchConfig);
     }
 
     renderWindows(windowsConfig, mesh, material) {
@@ -97,23 +96,40 @@ export class Wall extends Model {
         return mesh
     }
 
-    addTorches({ quantidade = 2, altura = this.height / 2, lado = 1, escala = 1, comLuz = true } = {}) {
-        const espacamento = this.width / (quantidade + 1);
+    addTorches(windowsConfig, { espacamento = 12, altura = 7, lados = [1], size = 0.4 } = {}) {
+        // a espessura é sempre a menor dimensão horizontal
+        const alongX = this.width >= this.depth;
+        const comprimento = alongX ? this.width : this.depth;
+        const espessura = alongX ? this.depth : this.width;
 
-        for (let i = 0; i < quantidade; i++) {
-            const x = -this.width / 2 + espacamento * (i + 1);
-            const y = -this.height / 2 + altura;          // altura medida a partir da base
-            const z = lado * this.depth / 2;          // encosta na face
+        // parede baixa demais não recebe tocha
+        if (this.height < altura + 3) return;
 
-            const torch = new Torch(x, y, z, undefined, comLuz);
+        const quantidade = Math.floor(comprimento / espacamento);
+        const passo = comprimento / (quantidade + 1);
+        const y = -this.height / 2 + altura - 5 * size;
 
-            // a tocha aponta para +Z; na face de trás, gira meia volta
-            if (lado === -1) torch.object.rotation.y = Math.PI;
+        for (const lado of lados) {
+            const fora = lado * (espessura / 2 + 2 * size);
 
-            torch.object.scale.setScalar(escala);
+            for (let i = 1; i <= quantidade; i++) {
+                const ao = -comprimento / 2 + passo * i;
 
-            this.object.add(torch.object);
-            this.torches.push(torch);
+                // não coloca tocha em cima do portão
+                if (alongX && windowsConfig?.portao &&
+                    Math.abs(ao - (windowsConfig.offsetX ?? 0)) < windowsConfig.larguraPortao / 2 + 1) continue;
+
+                const rotationY = alongX
+                    ? (lado > 0 ? -Math.PI / 2 : Math.PI / 2)
+                    : (lado > 0 ? 0 : Math.PI);
+
+                const torch = new Torch(
+                    alongX ? ao : fora, y, alongX ? fora : ao,
+                    this.material, size, rotationY
+                );
+                this.object.add(torch.object);
+                this.torches.push(torch);
+            }
         }
     }
 }

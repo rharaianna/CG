@@ -3,20 +3,25 @@ import { Model } from "../Model.js"
 import { Evaluator, Brush, SUBTRACTION } from 'three-bvh-csg';
 import { applyHolesToTower } from "../../utils/CSGModifiers.js";
 import { materials, createStoneMaterial } from "../material.configs.js";
+import { Torch } from "../structures/Torch.js";
 
 const evaluator = new Evaluator();
 
 export class Tower extends Model {
-    constructor(x, y, z, material, height, radius, innerRadius, radialSegments, brickHeight, config, pocketDepth = height / 3, ceilY, ceilHeight, merlonMaterial = material) {
+    constructor(x, y, z, material, height, radius, innerRadius, radialSegments, brickHeight, config, pocketDepth = height / 3, ceilY, ceilHeight, merlonMaterial = material, torchConfig) {
         super(x, y, z, material)
 
+        this.raio = radius;
+        this.altura = height;
+        this.material = material;
+
         const geometry = new THREE.CylinderGeometry(radius, radius, height, radialSegments)
-        const innerGeometry = new THREE.CylinderGeometry(innerRadius + (radius - innerRadius)/2, innerRadius + (radius - innerRadius)/2, ceilHeight, radialSegments)
+        const innerGeometry = new THREE.CylinderGeometry(innerRadius + (radius - innerRadius) / 2, innerRadius + (radius - innerRadius) / 2, ceilHeight, radialSegments)
         const towerMaterial = createStoneMaterial(
             (Math.PI * 2 * radius) / 6,
             height / 6
         )
-        
+
         let cylinder = new THREE.Mesh(geometry, towerMaterial)
         let floor = new THREE.Mesh(innerGeometry, materials.rotten_wood)
         let ceil = new THREE.Mesh(innerGeometry, materials.bricks)
@@ -24,10 +29,10 @@ export class Tower extends Model {
         const brickWidth = 0.2 * radius
         const brickDepth = 0.6 * radius
         const merlonsNumber = 8
-    
+
         // adiciona os merloes no c
-        for (let i=0; i< merlonsNumber; i++) {
-            
+        for (let i = 0; i < merlonsNumber; i++) {
+
             const angle = (i / merlonsNumber) * Math.PI * 2
             const merlon = new THREE.Mesh(new THREE.BoxGeometry(brickWidth, brickHeight, brickDepth), merlonMaterial)
 
@@ -40,16 +45,16 @@ export class Tower extends Model {
             merlon.rotation.y = -angle
             this.object.add(merlon)
         }
-            
-        if(!!config) {
+
+        if (!!config) {
             // Cilindro externo
 
             let towerBrush = new Brush(geometry, material);
-            
+
             // Se houver innerRadius válido, oca a torre diretamente
             if (innerRadius > 0) {
                 const safeInnerRadius = Math.min(innerRadius, radius - 0.1);
-                
+
                 if (safeInnerRadius > 0) {
                     const overshoot = 1;              // quanto passa do topo (garante corte limpo)
                     const cutHeight = pocketDepth + overshoot;
@@ -69,17 +74,23 @@ export class Tower extends Model {
                     towerBrush = evaluator.evaluate(towerBrush, innerBrush, SUBTRACTION);
                 }
             }
-            
-            if(!!config) 
-                 cylinder = applyHolesToTower(towerBrush, radius, innerRadius > 0 ? innerRadius : 0, height, {
-                     ...config,
-                     material: towerMaterial
-                 });
-            
-        }        
-        
+
+            if (!!config)
+                cylinder = applyHolesToTower(towerBrush, radius, innerRadius > 0 ? innerRadius : 0, height, {
+                    ...config,
+                    material: towerMaterial
+                });
+
+        }
+
         this.object.add(cylinder)
         this.object.add(floor)
         this.object.add(ceil)
+    }
+
+    addTorches(config = {}) {
+        this.torches = Torch.addToRound(this.object, this.material, {
+            raio: this.raio, alturaTorre: this.altura, ...config
+        });
     }
 }
