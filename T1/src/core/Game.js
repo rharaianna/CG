@@ -902,14 +902,14 @@ export class Game {
             //this.scene.add(new THREE.CameraHelper(this.dirLight.shadow.camera));
         }
 
-        const ambientColor = this.state.isDay ? 'rgb(254, 225, 251)' : 'rgb(220, 233, 255)';
+        const ambientColor = this.state.isDay ? 'rgb(254, 225, 251)' : 'rgb(235, 242, 255)';
         const directionalColor = this.state.isDay ? 'rgb(248, 237, 214)' : 'rgb(128, 172, 243)';
 
         this.dirLight2.color.set(ambientColor);
-        this.dirLight2.intensity = this.state.isDay ? 0.8 : 0.4;
+        this.dirLight2.intensity = this.state.isDay ? 0.8 : 0.6;
 
         this.dirLight.color.set(directionalColor);
-        this.dirLight.intensity = this.state.isDay ? 2 : 0.5;
+        this.dirLight.intensity = this.state.isDay ? 2 : 1.5;
     }
 
     setDay(isDay) {

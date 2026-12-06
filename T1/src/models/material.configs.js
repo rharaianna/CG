@@ -234,7 +234,7 @@ export const materials = {
     castleTower: createStoneMaterial(1, 1),
     castleMerlons: createStoneMaterial(1, 1),
     castleSoilPath: createSoilPathMaterial(1, 12),
-    castleSoilTrail: createSoilPathMaterial(0.5, 0.5),
+    castleSoilTrail: createSoilPathMaterial(0.2, 0.2),
     castleSoil: createSoilPathMaterial(0.2, 0.5),
     rotten_wood: createWoodMaterial(1, 1),
     blackRock: createBlackRockMaterial(2, 2),
