@@ -105,6 +105,50 @@ export function createWoodMaterial(repeatX, repeatY) {
     return createTexturedMaterial(woodColor, woodRough, woodHeight, repeatX, repeatY);
 }
 
+function createFaceMaterial(baseMaterial, repeatX, repeatY) {
+    const material = baseMaterial.clone();
+
+    for (const property of [
+        "map",
+        "roughnessMap",
+        "bumpMap",
+        "normalMap",
+        "aoMap",
+        "metalnessMap",
+        "alphaMap",
+    ]) {
+        const originalTexture = baseMaterial[property];
+        if (!originalTexture) continue;
+
+        const texture = originalTexture.clone();
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(repeatX, repeatY);
+        material[property] = texture;
+    }
+
+    return material;
+}
+
+// BoxGeometry UV layout:
+// X faces: depth x height
+// Y faces: width x depth
+// Z faces: width x height
+export function createBoxFaceMaterials(material, width, height, depth, tileSize = 6) {
+    const widthRepeats = width / tileSize;
+    const heightRepeats = height / tileSize;
+    const depthRepeats = depth / tileSize;
+
+    return [
+        createFaceMaterial(material, depthRepeats, heightRepeats),
+        createFaceMaterial(material, depthRepeats, heightRepeats),
+        createFaceMaterial(material, widthRepeats, depthRepeats),
+        createFaceMaterial(material, widthRepeats, depthRepeats),
+        createFaceMaterial(material, widthRepeats, heightRepeats),
+        createFaceMaterial(material, widthRepeats, heightRepeats),
+    ];
+}
+
 // ==========================================
 //  Lista de materiais prontos
 // ==========================================
@@ -120,6 +164,9 @@ export const materials = {
     castleSoilTrail: createSoilPathMaterial(0.5, 0.5),
     castleSoil: createSoilPathMaterial(0.2, 0.5),
     rotten_wood: createWoodMaterial(1, 1),
+    rotten_wood_stairs: createWoodMaterial(1.8, 0.1),
+    rotten_wood_secfloor: createWoodMaterial(8, 10),
+    rotten_wood_door: createWoodMaterial(8, 10),
 
     bricks: new THREE.MeshStandardMaterial({
         map: sandstoneColor,
