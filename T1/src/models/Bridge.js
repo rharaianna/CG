@@ -74,7 +74,7 @@ export class Bridge extends Model {
         }
     }
 
-    createEntrance() {
+    createEntrance() { 
         const { entranceDepth, entranceZ } = this.dimensions
 
         const geometry = new THREE.BoxGeometry(this.width, this.height, entranceDepth)
