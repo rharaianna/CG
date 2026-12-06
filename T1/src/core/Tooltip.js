@@ -1,100 +1,365 @@
 import { KEYS_CONFIG } from "../entity/key.config.js";
 
+const DEFAULT_MAX_LIFE = 5;
+
+const STYLE = `
+.hud {
+    --wood: #2b2119;
+    --bronze: #8a6a3f;
+    --parchment: #e9dcbc;
+    --muted: #b7a37a;
+
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 5;
+    box-sizing: border-box;
+    width: clamp(180px, 16vw, 240px);
+    padding: 10px 12px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    background: rgba(43, 33, 25, 0.92);
+    border: 2px solid var(--bronze);
+    border-radius: 3px;
+    /* filete interno, como moldura de madeira */
+    box-shadow: inset 0 0 0 2px var(--wood), inset 0 0 0 3px rgba(138, 106, 63, 0.55),
+                0 3px 0 rgba(0, 0, 0, 0.35);
+
+    color: var(--parchment);
+    font: 500 12px/1.2 "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+
+    pointer-events: none;   /* nunca bloqueia cliques no jogo */
+    user-select: none;
+}
+
+.hud-invencible {
+    display: none;
+    height: 10px;
+    align-items: center;
+    justify-content: center;
+
+    color: #e9dcbc;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-shadow: 0 0 5px rgba(255, 255, 255, 0.35);
+}
+
+.hud.hidden {
+    visibility: hidden;
+}
+
+.hud-section {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.hud-section + .hud-section {
+    padding-top: 8px;
+    border-top: 1px solid rgba(233, 220, 188, 0.16);
+}
+
+.hud-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.hud-title {
+    font-size: 10px;
+    font-weight: 700;
+    font-variant: small-caps;
+    text-transform: lowercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+}
+
+.hud-value {
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- vida ---------- */
+
+.hud-bar {
+    position: relative;
+    height: 10px;
+    background: #140f0b;
+    border: 1px solid var(--bronze);
+    border-radius: 1px;
+    overflow: hidden;
+}
+
+.hud-bar-fill {
+    width: 100%;
+    height: 100%;
+    background: #6f9a4a;
+    transition: width 0.2s linear;
+}
+
+
+.hud[data-level="warn"] .hud-bar-fill { background: #c79a3a; }
+
+.hud[data-level="low"] .hud-bar-fill {
+    background: #a8382f;
+    animation: hud-blink 1.2s steps(2, jump-none) infinite;
+}
+
+@keyframes hud-blink {
+    50% { opacity: 0.6; }
+}
+
+/* ---------- chaves ---------- */
+
+.hud-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.hud-key {
+    width: 17px;
+    height: 17px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #140f0b;
+    border: 1px solid rgba(183, 163, 122, 0.45);
+}
+
+/* coletada: selo de cera, cor chapada */
+.hud-key.collected {
+    background: var(--key-color);
+    border: 2px solid #140f0b;
+    box-shadow: 0 0 0 1px var(--bronze), inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- arma ativa ---------- */
+
+.hud-weapons {
+    display: flex;
+    gap: 5px;
+}
+
+.hud-weapon {
+    flex: 1;
+    padding: 4px 0;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid rgba(183, 163, 122, 0.4);
+    border-radius: 2px;
+    color: var(--muted);
+}
+
+.hud-weapon.active {
+    background: var(--parchment);
+    border-color: var(--parchment);
+    color: var(--wood);
+}
+
+/* ---------- rodapé ---------- */
+
+.hud-fps {
+    align-self: flex-end;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    opacity: 0.75;
+}
+
+.hud-message {
+    font-size: 11px;
+    font-style: italic;
+    text-align: center;
+    color: var(--muted);
+}
+
+.hud-message:empty {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .hud { width: 160px; padding: 8px 10px 9px; gap: 7px; }
+    .hud-key { width: 15px; height: 15px; }
+}
+`;
+
 export class Tooltip {
     constructor() {
-        this.box = document.createElement('div');
-        this.box.id = "box";
-        this.box.style.minWidth = "200px";
-        this.box.style.padding = "6px 14px";
-        this.box.style.top = "0";
-        this.box.style.left = "0";
-        this.box.style.position = "fixed";
-        this.box.style.backgroundColor = "rgba(234, 230, 224, 0.31)";
-        this.box.style.backdropFilter = "blur(10px)"
-        this.box.style.fontSize = "12px";
-        this.box.style.borderRadius = "0 15px 15px 15px";
-        this.box.style.color = "white";
-        this.box.style.fontFamily = "Roboto, sans-serif";
+        this.injectStyle();
 
-        this.textnode = document.createTextNode("");
-        this.box.appendChild(this.textnode);
+        this.box = document.createElement('div');
+        this.box.id = "hud";
+        this.box.className = "hud hidden";   // só aparece quando o Game mandar
+        this.box.dataset.level = "ok";
+
+        this.box.innerHTML = `
+            <div class="hud-section">
+                <div class="hud-row">
+                    <span class="hud-title">Vida</span>
+                    <span class="hud-value" data-ref="life">–</span>
+                </div>
+                <div class="hud-bar" data-ref="healthBar">
+                    <div class="hud-bar-fill" data-ref="fill"></div>
+                </div>
+
+                <div class="hud-invencible" data-ref="invencible">
+                    Invencível
+                </div>
+            </div>
+
+            <div class="hud-section">
+                <div class="hud-row">
+                    <span class="hud-title">Chaves</span>
+                    <span class="hud-value" data-ref="keysCount">0/0</span>
+                </div>
+                <div class="hud-keys" data-ref="keys"></div>
+            </div>
+
+            <div class="hud-weapons">
+                <div class="hud-weapon active" data-weapon="crossbow">Besta</div>
+                <div class="hud-weapon" data-weapon="shield">Escudo</div>
+            </div>
+
+            <div class="hud-message" data-ref="message"></div>
+            <div class="hud-fps" data-ref="fps">0 FPS</div>
+        `;
+
         document.body.appendChild(this.box);
 
-        this.keyBox = document.createElement('div')
-        this.box.appendChild(this.keyBox)
+        const ref = (name) => this.box.querySelector(`[data-ref="${name}"]`);
+        this.lifeEl = ref("life");
+        this.fillEl = ref("fill");
+        this.keysEl = ref("keys");
+        this.keysCountEl = ref("keysCount");
+        this.messageEl = ref("message");
+        this.fpsEl = ref("fps");
+        this.healthBarEl = ref("healthBar");
+        this.invencibleEl = ref("invencible");
+        this.weaponEls = {
+            crossbow: this.box.querySelector('[data-weapon="crossbow"]'),
+            shield: this.box.querySelector('[data-weapon="shield"]'),
+        };
 
-        this.hud = document.createElement('div');
-        this.hud.className = 'playerHud';
-            this.hud.innerHTML = `
-            <div class="name">Vida: </div>
-            <div class="health-bar">
-                <div class="fill"></div>
-            </div>
-        `;
-                
-        this.box.appendChild(this.hud)
+        // um espaço por chave do jogo; fica vazio até ser coletada
+        this.keySlots = new Map();
+        for (const [id, config] of Object.entries(KEYS_CONFIG)) {
+            const slot = document.createElement('div');
+            slot.className = "hud-key";
+            slot.style.setProperty("--key-color", config.color);
+            this.keysEl.appendChild(slot);
+            this.keySlots.set(String(id), slot);
+        }
 
-        this.keys = []
+        this.keys = [];
+        this.updateKeys([]);
+
+        // cache: update() roda todo frame, então só mexe no DOM quando algo muda
+        this.last = { life: null, maxLife: null, fps: null, weapon: null, visible: null };
     }
 
-    addMessage(newText) {
-        this.textnode.nodeValue = newText;
+    injectStyle() {
+        if (document.getElementById("hud-style")) return;
+
+        const style = document.createElement('style');
+        style.id = "hud-style";
+        style.textContent = STYLE;
+        document.head.appendChild(style);
     }
+
+    // ------------------------------------------------------------------
+    // Atualizações
+    // ------------------------------------------------------------------
 
     updateKeys(keys) {
-        this.keys = keys
+        this.keys = keys;
 
-        const div = document.createElement('div')
-            div.style.display = "flex"
-            div.style.justifyContent = "center"
-            div.style.textAlign = "center"
-            div.style.gap = "10px"
-            div.style.margin = "10px"
+        const owned = new Set(keys.map(String));
 
-        this.keys.forEach((key, i) => {
-            const textnode = document.createTextNode(i+1)
-            const keyDiv = document.createElement('div')
-                keyDiv.style.backgroundColor = KEYS_CONFIG[key].color;
-                keyDiv.style.width = "15px"
-                keyDiv.style.height = "15px"
-                keyDiv.style.borderRadius = "50%"
-                keyDiv.style.padding = "10px"
-            keyDiv.appendChild(textnode)
-            div.appendChild(keyDiv)
-        })
+        for (const [id, slot] of this.keySlots) {
+            slot.classList.toggle("collected", owned.has(id));
+        }
 
-        this.keyBox.replaceChildren(div)
+        const collected = [...this.keySlots.keys()].filter(id => owned.has(id)).length;
+        this.keysCountEl.textContent = `${collected}/${this.keySlots.size}`;
     }
 
     update(opt) {
-        const { fps, life } = opt   
+        const {
+            fps,
+            life,
+            maxLife,
+            weapon,
+            isInvencible = false
+        } = opt;
 
-        // atualiza hud da vida
-        const fill = this.hud.querySelector(".fill")
-        const perc = Math.floor((life / 5) * 100);
-        fill.style.width = `${perc}%`
+        // Alterna entre barra de vida e texto de invencibilidade
+        this.healthBarEl.style.display = isInvencible ? "none" : "block";
+        this.invencibleEl.style.display = isInvencible ? "flex" : "none";
 
-        this.textnode.textContent = (`${fps} FPS`)
+        if (life !== this.last.life || maxLife !== this.last.maxLife) {
+            const current = Math.max(0, Math.ceil(life));
+            const ratio = Math.min(1, Math.max(0, life / maxLife));
+
+            this.lifeEl.textContent = `${current}/${maxLife}`;
+            this.box.style.setProperty("--segments", maxLife);
+            this.fillEl.style.width = `${Math.round(ratio * 100)}%`;
+            this.box.dataset.level = ratio > 0.6 ? "ok" : ratio > 0.3 ? "warn" : "low";
+
+            this.last.life = life;
+            this.last.maxLife = maxLife;
+        }
+
+        if (fps !== this.last.fps) {
+            this.fpsEl.textContent = `${fps} FPS`;
+            this.last.fps = fps;
+        }
+
+        if (weapon && weapon !== this.last.weapon) {
+            for (const [name, el] of Object.entries(this.weaponEls)) {
+                el.classList.toggle("active", name === weapon);
+            }
+
+            this.last.weapon = weapon;
+        }
     }
 
-    add(text) {
+    // ------------------------------------------------------------------
+    // Visibilidade e mensagens
+    // ------------------------------------------------------------------
 
-        return
-
-        var textnode = document.createTextNode(text);
-        this.box.appendChild(textnode);
-        //this.addParagraph();
+    setVisible(visible) {
+        if (visible === this.last.visible) return;
+        this.last.visible = visible;
+        this.box.classList.toggle("hidden", !visible);
     }
 
     hide() {
-        this.textnode.nodeValue = "";
-        this.box.style.backgroundColor = "rgba(0,0,0,0)";
+        this.setVisible(false);
     }
 
-    changeStyle(backcolor, fontColor, size = "26px", font = "sans-serif") {
-        this.box.style.backgroundColor = backcolor;
-        this.box.style.color = fontColor;
-        this.box.style.fontFamily = font;
-        this.box.style.fontSize = size;
+    show() {
+        this.setVisible(true);
+    }
+
+    // linha opcional de aviso (ex.: "Pegue as chaves!"); texto vazio esconde
+    addMessage(text) {
+        this.messageEl.textContent = text;
+    }
+
+    // mantido por compatibilidade com o código antigo
+    add() {}
+
+    changeStyle(backcolor, fontColor, size, font) {
+        if (backcolor) this.box.style.background = backcolor;
+        if (fontColor) this.box.style.color = fontColor;
+        if (size) this.box.style.fontSize = size;
+        if (font) this.box.style.fontFamily = font;
     }
 }

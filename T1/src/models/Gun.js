@@ -1,6 +1,15 @@
-
 import * as THREE from "three";
 import { Bullet } from "../entity/Bullet.js";
+
+const SPEED = 12;   // maior = troca de arma mais rápida
+
+// poses relativas à câmera (x: direita, y: cima, -z: à frente)
+const POSES = {
+    // na mão, pronta para atirar
+    equipped: { pos: new THREE.Vector3(0, -0.04, -0.18), rot: new THREE.Euler(0, 0, 0) },
+    // guardada: abaixo da tela, com a ponta inclinada para baixo
+    lowered:  { pos: new THREE.Vector3(0.04, -0.45, -0.18), rot: new THREE.Euler(-0.6, 0, 0) },
+};
 
 export class Gun {
     constructor(playerCamera, gunModel, bulletModel) {
@@ -12,6 +21,11 @@ export class Gun {
         this.restArrow = null;
         this.arms = null;
         this.visible = true;
+
+        this.amount = 1;   // 1 = sacada (na tela), 0 = guardada
+
+        this.equippedQuat = new THREE.Quaternion().setFromEuler(POSES.equipped.rot);
+        this.loweredQuat = new THREE.Quaternion().setFromEuler(POSES.lowered.rot);
 
         // Referência para a origem dos disparos.
         // Não possui geometria, portanto nunca aparece na tela.
@@ -28,24 +42,64 @@ export class Gun {
     setVisible(visible) {
         this.visible = visible;
 
-        if (this.crossbow) {
-            this.crossbow.visible = visible;
-        }
-
-        if (this.arms) {
-            this.arms.visible = visible;
-        }
-
         if (this.restArrow) {
             this.restArrow.visible = visible;
         }
+
+        this.refreshVisibility();
+    }
+
+    // visível só se o jogo quer E se não estiver totalmente guardada
+    refreshVisibility() {
+        const show = this.visible && this.amount > 0.001;
+
+        if (this.crossbow) this.crossbow.visible = show;
+        if (this.arms) this.arms.visible = show;
     }
 
     // ------------------------------------------------------------------
+    // Troca de arma
+    // ------------------------------------------------------------------
 
-    update() {
+    // equipped = true: sacar a besta; false: guardar
+    update(deltaTime, equipped = true) {
         this.attachModel();
         this.attachRestArrow();
+
+        if (!this.crossbow) return;
+
+        const target = equipped ? 1 : 0;
+
+        // suavização exponencial: independente de FPS e sem "pulo" ao inverter
+        const k = 1 - Math.exp(-SPEED * deltaTime);
+        this.amount += (target - this.amount) * k;
+
+        if (Math.abs(target - this.amount) < 0.001) this.amount = target;
+
+        this.applyPose();
+        this.refreshVisibility();
+    }
+
+    applyPose() {
+        if (!this.crossbow) return;
+
+        // amount 1 = equipped, 0 = lowered
+        const t = 1 - this.amount;
+
+        this.crossbow.position.lerpVectors(POSES.equipped.pos, POSES.lowered.pos, t);
+        this.crossbow.quaternion.slerpQuaternions(this.equippedQuat, this.loweredQuat, t);
+    }
+
+    // pronta para atirar: já subiu quase tudo
+    isReady() {
+        return this.amount > 0.9;
+    }
+
+    // volta direto à mão, sem animar (restart, nova partida)
+    reset() {
+        this.amount = 1;
+        this.applyPose();
+        this.refreshVisibility();
     }
 
     getPontaCilindro() {
@@ -62,6 +116,7 @@ export class Gun {
 
     shoot(scene, camera, bullets, worldOctree) {
         if (!this.restArrow) return;
+        if (!this.isReady()) return;
 
         const ray = new THREE.Ray();
         const target = new THREE.Vector3();
@@ -122,10 +177,10 @@ export class Gun {
 
         this.crossbow.add(obj);
 
-        this.crossbow.position.set(0, -0.04, -0.18);
-        this.crossbow.visible = this.visible;
-
         this.camera.add(this.crossbow);
+
+        this.applyPose();
+        this.refreshVisibility();
     }
 
     // ------------------------------------------------------------------

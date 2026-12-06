@@ -5,10 +5,14 @@ import { Game } from './core/Game.js';
 // Game
 const game = new Game();
 
-// Tiro: o Game já tem todas as guardas (estado, câmera, lock, recarga)
+// Equipamentos
 document.addEventListener('mousedown', (event) => {
-    if (event.button !== 0) return;
-    game.shoot();
+    if (event.button === 0) game.shoot();
+    if (event.button === 2) game.setShield(true);
+});
+
+document.addEventListener('mouseup', (event) => {
+    if (event.button === 2) game.setShield(false);
 });
 
 // Teclas
@@ -23,7 +27,7 @@ document.body.addEventListener('keydown', (event) => {
     if (key === 'c') game.toggleCamera();
     if (key === 'h') game.setDay(!game.state.isDay);
     if (key === 'k') game.collectAllKeys();
-    if (key === 'i') game.toggleInvincibleMode();
+    if (key === 'g') game.toggleInvincibleMode();
 });
 
 // Previne menu de contexto
@@ -45,7 +49,7 @@ information.add("- Use SHIFT para correr");
 information.add("- Aperte C para trocar de câmera");
 information.add("- Aperte K para coletar todas as chaves");
 information.add("- Aperte H para alternar entre dia/noite");
-information.add("- Aperte I para alternar o modo invencível");
+information.add("- Aperte G para alternar o modo invencível");
 information.addParagraph();
 information.add("por Isadora, João Pedro & Rhara");
 information.show();

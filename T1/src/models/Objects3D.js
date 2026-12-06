@@ -103,7 +103,7 @@ export class Objects3D {
     }
 
     loadShield() {
-        return this.loadFBX(SHIELD_PATH, materials.crossbow, 2, false)
+        return this.loadFBX(SHIELD_PATH, materials.rotten_wood, 3, false)
     }
 
 
