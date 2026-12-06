@@ -22,6 +22,7 @@ export const enemiesConfig = {
         life: 5,
         behavior: BEHAVIOR.FLYING,
         speed: 15,
+        bulletModel: "stone",
         model: 'ghost',
         minProximity: 25
     },
@@ -32,6 +33,7 @@ export const enemiesConfig = {
         life: 5,
         behavior: BEHAVIOR.FLYING,
         speed: 15,
+        bulletModel: "stone",
         model: 'ghost',
         minProximity: 25
     },
@@ -42,6 +44,7 @@ export const enemiesConfig = {
         life: 3,
         behavior: BEHAVIOR.WALKING,
         speed: 5,
+        bulletModel: "branch",
         model: 'tree',
         minProximity: 10
     },
@@ -52,6 +55,7 @@ export const enemiesConfig = {
         life: 3,
         behavior: BEHAVIOR.WALKING,
         speed: 5,
+        bulletModel: "branch",
         model: 'tree',
         minProximity: 10
     },
@@ -62,8 +66,9 @@ export const enemiesConfig = {
         life: 10,
         behavior: BEHAVIOR.FLYING,
         speed: 15,
+        bulletModel: "autumnTree",
         model: 'dolphin',
-        minProximity: 3,
+        minProximity: 10,
         stillTime: 0.2,
     },
 }
