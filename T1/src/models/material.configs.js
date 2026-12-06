@@ -75,7 +75,9 @@ function createTexturedMaterial({
 // Carregamento das imagens
 // ==========================================
 
-const grassTexture = loadTexture('../assets/textures/grass.jpg', true);
+const grassColor = loadTexture('../assets/textures/sparse_grass_diff_1k.png', true);
+const grassRough = loadTexture('../assets/textures/sparse_grass_rough_1k.png');
+const grassNormal = loadTexture('../assets/textures/sparse_grass_nor_gl_1k.png');
 
 const sandstoneColor = loadTexture('../assets/textures/large_sandstone_blocks_01_diff_1k.jpg', true);
 const sandstoneRough = loadTexture('../assets/textures/large_sandstone_blocks_01_rough_1k.jpg');
@@ -117,14 +119,16 @@ const blueMetalNormal = loadTexture('../assets/textures/blue_metal_nor.png')
 // Funções específicas para exportar
 // ==========================================
 
-export function createGrassMaterial(width = 12, depth = 12, tileSize = 12) {
-    const map = grassTexture.clone();
-    map.repeat.set(width / tileSize, depth / tileSize);
-
-    return new THREE.MeshStandardMaterial({
-        map: map,
-        color: 0xc8c9b8,
-        roughness: 1,
+export function createGrassMaterial(width = 12, depth = 12, tileSize = 4, normalScale = 3.5, roughness = 0.65) {
+    return createTexturedMaterial({
+        colorTex: grassColor,
+        roughTex: grassRough,
+        normalTex: grassNormal,
+        repeatX: width / tileSize,
+        repeatY: depth / tileSize,
+        tintColor: '#82ff5f',
+        normalScale,
+        roughness,
     });
 }
 
@@ -327,7 +331,7 @@ export function createBoxMixedMaterials(
 // ==========================================
 
 export const materials = {
-    grass: createGrassMaterial(),
+    grass: createGrassMaterial(1, 1, 4),
     castleRoof: createRoofMaterial(2, 2, 1.5),
     castleRoof2: createRoofMaterial2(2, 2, 1.5),
     castleWall: createStoneMaterial(1, 1, 1.5),

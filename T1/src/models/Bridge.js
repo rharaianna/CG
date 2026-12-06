@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Model } from "./Model.js";
-import { materials } from "./material.configs.js";
+import { materials, createBoxFaceMaterials, createGrassMaterial } from "./material.configs.js";
 import { createArchGeometry } from "../utils/ArchGeometry.js";
 import { getRoadInnerZ } from "./structures/area.config.js";
 
@@ -78,7 +78,8 @@ export class Bridge extends Model {
         const { entranceDepth, entranceZ } = this.dimensions
 
         const geometry = new THREE.BoxGeometry(this.width, this.height, entranceDepth)
-        const entrance = new THREE.Mesh(geometry, this.material)
+        const faceMaterials = createBoxFaceMaterials(materials.grass, this.width, this.height, entranceDepth, 4)
+        const entrance = new THREE.Mesh(geometry, faceMaterials)
         entrance.position.z = entranceZ
 
         this.add(entrance)
@@ -88,7 +89,8 @@ export class Bridge extends Model {
         const { corridorDepth } = this.dimensions
 
         const geometry = new THREE.BoxGeometry(this.width, this.height, corridorDepth)
-        const corridor = new THREE.Mesh(geometry, this.material)
+        const faceMaterials = createBoxFaceMaterials(materials.grass, this.width, this.height, corridorDepth, 4)
+        const corridor = new THREE.Mesh(geometry, faceMaterials)
         corridor.add(this.createArch())
 
         this.add(corridor)
@@ -109,7 +111,8 @@ export class Bridge extends Model {
         const { platformRadius, platformZ } = this.dimensions
 
         const geometry = new THREE.CylinderGeometry(platformRadius, platformRadius, this.height, 6)
-        const platform = new THREE.Mesh(geometry, this.material)
+        const platformMaterial = createGrassMaterial(platformRadius * 2, platformRadius * 2)
+        const platform = new THREE.Mesh(geometry, platformMaterial)
         platform.position.z = platformZ
         platform.rotation.y = Math.PI / 2
 
