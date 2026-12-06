@@ -1,9 +1,7 @@
 import * as THREE from 'three';
-import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 
 export const textureLoadingManager = new THREE.LoadingManager();
 const loader = new THREE.TextureLoader(textureLoadingManager);
-const exrLoader = new EXRLoader(textureLoadingManager);
 
 export const texturesReady = new Promise((resolve) => {
     textureLoadingManager.onLoad = resolve;
@@ -33,11 +31,9 @@ function createTexturedMaterial({
     colorTex,
     roughTex,
     normalTex = null,
-    bumpTex = null,
     repeatX = 1,
     repeatY = 1,
     tintColor = '#ffffff',
-    bumpScale = 3,
     normalScale = 1.5,
     roughness = 0.85,
 }) {
@@ -61,11 +57,6 @@ function createTexturedMaterial({
         normalMap.repeat.set(repeatX, repeatY);
         params.normalMap = normalMap;
         params.normalScale = new THREE.Vector2(normalScale, normalScale);
-    } else if (bumpTex) {
-        const bumpMap = bumpTex.clone();
-        bumpMap.repeat.set(repeatX, repeatY);
-        params.bumpMap = bumpMap;
-        params.bumpScale = bumpScale;
     }
 
     return new THREE.MeshStandardMaterial(params);
@@ -249,11 +240,11 @@ export function createBlueMaterial(repeatX, repeatY, normalScale = 1.5) {
 }
 
 function createFaceMaterial(baseMaterial, repeatX, repeatY, look = {}) {
-    const { brightness = 1, glow = 0, bumpScale, normalScale, anisotropy } = look;
+    const { brightness = 1, glow = 0, normalScale, anisotropy } = look;
     const material = baseMaterial.clone();
 
     for (const property of [
-        "map", "roughnessMap", "bumpMap", "normalMap",
+        "map", "roughnessMap", "normalMap",
         "aoMap", "metalnessMap", "alphaMap",
     ]) {
         const originalTexture = baseMaterial[property];
@@ -273,8 +264,6 @@ function createFaceMaterial(baseMaterial, repeatX, repeatY, look = {}) {
     // clareia a cor (aceita valores acima de 1)
     material.color.multiplyScalar(brightness);
 
-    // relevo mais suave
-    if (bumpScale !== undefined) material.bumpScale = bumpScale;
     if (normalScale !== undefined && material.normalMap) {
         material.normalScale = new THREE.Vector2(normalScale, normalScale);
     }
@@ -361,13 +350,10 @@ export const materials = {
         roughness: 1,
     }),
 
-    //rotten_wood: new THREE.MeshLambertMaterial({ color: '#312921' }),
     tree: new THREE.MeshLambertMaterial({ color: '#EB5E28' }),
     orange: new THREE.MeshLambertMaterial({ color: '#EB5E28' }),
     light_wood: new THREE.MeshLambertMaterial({ color: '#a29283' }),
-    blue: new THREE.MeshLambertMaterial({ color: '#0c5566' }),
     moss_brick: new THREE.MeshLambertMaterial({ color: '#545e57' }),
-    roof_brick: new THREE.MeshLambertMaterial({ color: 'rgb(168, 76, 64)' }),
     arrow: new THREE.MeshLambertMaterial({ color: '#662912' }),
 
     ghost: new THREE.MeshStandardMaterial({
@@ -383,19 +369,12 @@ export const materials = {
         metalness: 1.0,
         roughness: 0.35,
     }),
-
-    shield: new THREE.MeshStandardMaterial({
-        color: '#7a4a1a',
-        metalness: 0.1,
-        roughness: 0.6,
-    }),
 };
 
 // Gira a textura da porta em 90 graus
 [
     materials.rotten_wood_door.map,
     materials.rotten_wood_door.roughnessMap,
-    materials.rotten_wood_door.bumpMap,
     materials.rotten_wood_door.normalMap,
 ].forEach((t) => {
     if (!t) return;
@@ -407,7 +386,6 @@ export const materials = {
 [
     materials.rotten_wood_torch.map,
     materials.rotten_wood_torch.roughnessMap,
-    materials.rotten_wood_torch.bumpMap,
     materials.rotten_wood_torch.normalMap,
 ].forEach((t) => {
     if (!t) return;
