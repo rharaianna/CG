@@ -5,6 +5,7 @@ export const SCREENS = {
     START: {
         title: "HOLY CASTLE",
         message: "Prepare-se para começar.",
+        image: "src/assets/holly.png",
         actions: [
             {
                 label: "JOGAR",

@@ -5,14 +5,14 @@ export class UI {
         this.container = document.querySelector("#screen-container");
     }
 
-    show({ title, message, actions = [], passive = false }) {
+    show({ title, message, image = null, actions = [], passive = false }) {
 
-        // passive: a tela não bloqueia cliques no canvas (usado no START)
         this.container.classList.toggle('passive', passive);
 
         this.container.innerHTML = `
             <main class="screen">
                 <h1>${title}</h1>
+                ${image ? `<img class="screen-image" src="${image}" alt="${title}">` : ""}
                 <p>${message}</p>
                 <div class="controls">
                     ${actions.map(action => `
