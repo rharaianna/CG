@@ -33,7 +33,10 @@ export function applyHolesToTower(baseMesh, radius, innerRadius, height, config)
                 abertura.altura ?? alturaJanela,
                 profundidade
             );
-        const holeBrush = new Brush(holeGeo);
+        const holeMaterial = Array.isArray(baseMesh.material)
+            ? baseMesh.material[4]
+            : baseMesh.material;
+        const holeBrush = new Brush(holeGeo, holeMaterial);
 
         // Ângulo em radianos: 0 aponta para +Z e cresce em direção a +X.
         // x/z e rotationY continuam como fallback para configurações antigas.
@@ -85,7 +88,10 @@ export function applyHolesToWall(baseMesh, wallWidth, wallHeight, wallDepth, hol
             );
         }
 
-        const holeBrush = new Brush(holeGeo);
+        const holeMaterial = Array.isArray(baseMesh.material)
+            ? baseMesh.material[4]
+            : baseMesh.material;
+        const holeBrush = new Brush(holeGeo, holeMaterial);
 
         const startX = -wallWidth / 2;
         const startY = -wallHeight / 2;
@@ -107,6 +113,6 @@ export function applyHolesToWall(baseMesh, wallWidth, wallHeight, wallDepth, hol
 
     return new THREE.Mesh(
         resultBrush.geometry,
-        baseMesh.material
+        resultBrush.material || baseMesh.material
     );
 }
