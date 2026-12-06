@@ -416,7 +416,7 @@ export class Enemy extends Entity {
 
         handleEvent({
             type: EVENTS.ENEMY_SHOOT,
-            body: { bullet: bullet }
+            body: { bullet: bullet, behavior: this.behavior }
         })
     }
 }

@@ -15,7 +15,7 @@ export class State {
         this.current = GAME_STATES.LOADING;
         this.ui = ui;
         this.isDay = true;
-        this.isInvincible = false;
+        this.isInvencible = false;
 
         // começa na tela de carregamento
         this.ui.show(SCREENS.LOADING)

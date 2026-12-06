@@ -145,10 +145,10 @@ export class Castle extends Model {
         const CEIL_X = wallX - cCfg.distance / 2 - wCfg.depth / 2;
         const CEIL_Y = cCfg.y - CEIL_HEIGHT/2
 
-        const ceilRight = new Ceil(CEIL_X, CEIL_Y, 0, materials.rotten_wood, cCfg.distance, CEIL_HEIGHT, scaledDepth);
+        const ceilRight = new Ceil(CEIL_X, CEIL_Y, 0, materials.rotten_wood_secfloor, cCfg.distance, CEIL_HEIGHT, scaledDepth);
         this.add(ceilRight);
 
-        const ceilLeft = new Ceil(-CEIL_X, CEIL_Y, 0, materials.rotten_wood, cCfg.distance, CEIL_HEIGHT, scaledDepth);
+        const ceilLeft = new Ceil(-CEIL_X, CEIL_Y, 0, materials.rotten_wood_secfloor, cCfg.distance, CEIL_HEIGHT, scaledDepth);
         this.add(ceilLeft);
 
         let doorWallConfig = {
@@ -404,7 +404,7 @@ export class Castle extends Model {
             config.x,
             this.y + config.y,
             config.z,
-            materials.rotten_wood,
+            materials.rotten_wood_door,
             config
         );
 
@@ -429,7 +429,7 @@ export class Castle extends Model {
             x, y, z,
             stepWidth, stepHeight, stepDepth, stepNumber,
             rotationY = 0,
-            stairMaterial = materials.rotten_wood,
+            stairMaterial = materials.rotten_wood_stairs,
             rampMaterial  = materials.grass,
         } = config;
 

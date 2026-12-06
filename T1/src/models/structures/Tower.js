@@ -68,8 +68,8 @@ export class Tower extends Model {
                     innerBrush.position.y = height / 2 - pocketDepth + cutHeight / 2;
                     innerBrush.updateMatrixWorld();   // necessário para o CSG enxergar a posição
 
-                    floor.position.y = ceilY - y;
-                    ceil.position.y = height - y;
+                    floor.position.y = ceilY - y + 0.2;
+                    ceil.position.y = height - y ;
 
                     towerBrush = evaluator.evaluate(towerBrush, innerBrush, SUBTRACTION);
                 }
@@ -90,7 +90,7 @@ export class Tower extends Model {
         this.material = material;
         this.oca = !!config && innerRadius > 0;
         this.raioInterno = Math.min(innerRadius, radius - 0.1);
-        this.pisoY = floor.position.y + ceilHeight / 2;   // topo do piso interno
+        this.pisoY = floor.position.y + ceilHeight / 2 ;   // topo do piso interno
         this.torches = [];
     }
 

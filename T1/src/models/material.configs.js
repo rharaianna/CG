@@ -29,7 +29,7 @@ function loadTexture(path, isColor = false) {
 }
 
 
-function createTexturedMaterial(colorTex, roughTex, bumpTex, repeatX, repeatY, tintColor = '#ffffff') {
+function createTexturedMaterial(colorTex, roughTex, bumpTex, repeatX, repeatY, tintColor = '#ffffff', bumpScale = 0.12) {
     const map = colorTex.clone();
     const roughnessMap = roughTex.clone();
     const bumpMap = bumpTex.clone();
@@ -43,7 +43,7 @@ function createTexturedMaterial(colorTex, roughTex, bumpTex, repeatX, repeatY, t
         roughnessMap: roughnessMap,
         bumpMap: bumpMap,
         color: tintColor,
-        bumpScale: 3,
+        bumpScale: 2,
         roughness: 0.85,
     });
 }
@@ -114,6 +114,7 @@ export function createWoodMaterial(repeatX, repeatY) {
     return createTexturedMaterial(woodColor, woodRough, woodHeight, repeatX, repeatY);
 }
 
+
 export function createBlackRockMaterial(repeatX, repeatY) {
     return createTexturedMaterial(logColor, logRough, logHeight, repeatX, repeatY);
 }
@@ -121,6 +122,50 @@ export function createBlackRockMaterial(repeatX, repeatY) {
 export function createRuskMaterial(repeatX, repeatY) {
     return createTexturedMaterial(rustColor, rustRough, rustHeight, repeatX, repeatY);
 }
+
+function createFaceMaterial(baseMaterial, repeatX, repeatY) {
+    const material = baseMaterial.clone();
+
+    for (const property of [
+        "map",
+        "roughnessMap",
+        "bumpMap",
+        "normalMap",
+        "aoMap",
+        "metalnessMap",
+        "alphaMap",
+    ]) {
+        const originalTexture = baseMaterial[property];
+        if (!originalTexture) continue;
+
+        const texture = originalTexture.clone();
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(repeatX, repeatY);
+        material[property] = texture;
+    }
+
+    return material;
+}
+
+// BoxGeometry UV layout:
+// X faces: depth x height
+// Y faces: width x depth
+// Z faces: width x height
+export function createBoxFaceMaterials(material, width, height, depth, tileSize = 6) {
+    const widthRepeats = width / tileSize;
+    const heightRepeats = height / tileSize;
+    const depthRepeats = depth / tileSize;
+
+    return [
+        createFaceMaterial(material, depthRepeats, heightRepeats),
+        createFaceMaterial(material, depthRepeats, heightRepeats),
+        createFaceMaterial(material, widthRepeats, depthRepeats),
+        createFaceMaterial(material, widthRepeats, depthRepeats),
+        createFaceMaterial(material, widthRepeats, heightRepeats),
+        createFaceMaterial(material, widthRepeats, heightRepeats),
+    ];
+};
 
 // ==========================================
 //  Lista de materiais prontos
@@ -138,7 +183,7 @@ export const materials = {
     castleSoil: createSoilPathMaterial(0.2, 0.5),
     rotten_wood: createWoodMaterial(1, 1),
     blackRock: createBlackRockMaterial(1, 1),
-    
+
     rust: new THREE.MeshStandardMaterial({
         map: rustColor,
         roughnessMap: rustRough,
@@ -147,8 +192,10 @@ export const materials = {
         bumpScale: 0.04,
         roughness: 1,
     }),
-    
-    
+
+    rotten_wood_stairs: createWoodMaterial(1.8, 0.1),
+    rotten_wood_secfloor: createWoodMaterial(8, 10),
+    rotten_wood_door: createWoodMaterial(1, 0.5),
 
     bricks: new THREE.MeshStandardMaterial({
         map: sandstoneColor,
@@ -181,4 +228,20 @@ export const materials = {
         metalness: 1.0,
         roughness: 0.35,
     }),
+
+    shield: new THREE.MeshStandardMaterial({
+        color: '#7a4a1a',
+        metalness: 0.1,
+        roughness: 0.6,
+    }),
 };
+
+// Gira a textura da porta em 90 graus
+[
+    materials.rotten_wood_door.map,
+    materials.rotten_wood_door.roughnessMap,
+    materials.rotten_wood_door.bumpMap,
+].forEach((t) => {
+    t.center.set(0.5, 0.5);
+    t.rotation = Math.PI / 2; // use -Math.PI / 2 para girar pro outro lado
+});
