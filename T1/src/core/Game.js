@@ -452,11 +452,6 @@ export class Game {
             enemiesConfig.WATER_ENEMY
         );
 
-        /* this.enemy5.sound = this.audio.createPositional(
-            'symphony',
-            this.enemy5.body
-        ); */
-
         this.enemies = [
             this.enemy1,
             this.enemy2,
@@ -607,12 +602,10 @@ export class Game {
                 'symphony',
                 sound('symphony.mp3'),
                 true,
-                2,
+                0.3,
                 [
                     [201, 238]
                 ],
-                5,
-                5
             ),
 
             this.audio.load(

@@ -22,10 +22,6 @@ export const SCREENS = {
                 label: "RECOMEÇAR",
                 event: EVENTS.RESTART_GAME
             },
-            {
-                label: "AVALIAR",
-                event: EVENTS.RESTART_GAME
-            }
         ]
     },
 
@@ -55,10 +51,6 @@ export const SCREENS = {
         title: "CARREGANDO...",
         message: "Aguarde enquantos carregamos os modelos.",
         actions: [
-            {
-                label: "AVALIAR",
-                event: "EVENTS.RESTART_GAME"
-            }
         ]
     }
 

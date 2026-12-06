@@ -372,15 +372,14 @@ export class Castle extends Model {
     
         // inimigo na torre redonda
         const movementArea5Dimensions = {
-            width: 200,
-            depth: 20,
-            height: 1,
+            width: 50,
+            depth: 150,
+            height: 0.1,
         }
 
-        const movementArea5Position = new Vector3(0, y + movementArea5Dimensions.height/2, 135)
+        const movementArea5Position = new Vector3(70, 0.5, 0)
         this.waterMovementArea = new MovementArea(scene, movementArea5Position, movementArea5Dimensions, 15, 15)
     
-
         const DEBUG_AREAS = false;
 
         if (DEBUG_AREAS) {
