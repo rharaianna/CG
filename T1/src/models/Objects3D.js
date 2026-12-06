@@ -103,7 +103,7 @@ export class Objects3D {
     }
 
     loadShield() {
-        return this.loadFBX(SHIELD_PATH, materials.crossbow, 2, false)
+        return this.loadFBX(SHIELD_PATH, materials.rotten_wood, 3, false)
     }
 
 
@@ -119,7 +119,6 @@ export class Objects3D {
     loadBareBranch() {
         return this.loadFBX(BARE_BRANCH_PATH, null, 1, false, deixarFosco)
     }
-
 
     // trees
     loadAppleTree() {

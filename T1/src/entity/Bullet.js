@@ -3,7 +3,7 @@ import { Entity } from './Entity.js';
 
 const hiddenMaterial = new THREE.MeshBasicMaterial({ visible: false })
 const ARROW_LENGTH = 0.8
-const BULLET_VELOCITY = 100
+const BULLET_VELOCITY = 50
 const BULLET_Y_VELOCITY_DECAY = 0.001
 const MAX_DISTANCE = 150
 
@@ -11,7 +11,6 @@ const bulletGeometry = new THREE.SphereGeometry(0.1, 32, 32);
 const bulletMaterial = new THREE.MeshStandardMaterial({
     color: '#D70413',
     roughness: 0.8,
-    metalness: 0.1
 });
 
 export class Bullet extends Entity {
@@ -22,6 +21,13 @@ export class Bullet extends Entity {
         this.model = model
         this.entityOrigin = entityOrigin;
 
+        // velocidade original
+        this.bulletVelocity = BULLET_VELOCITY
+
+        // inimigos atiram mais lentos
+        if(this.entityOrigin != "PLAYER")
+            this.bulletVelocity = 10
+
         this.mesh = new THREE.Mesh(bulletGeometry, bulletMaterial);
         this.mesh.position.copy(posicaoInicial);
 
@@ -30,7 +36,7 @@ export class Bullet extends Entity {
 
         this.direction = direction.clone().normalize()
 
-        this.velocity = direction.clone().setY(direction.y - BULLET_Y_VELOCITY_DECAY).normalize().multiplyScalar(BULLET_VELOCITY);
+        this.velocity = direction.clone().setY(direction.y - BULLET_Y_VELOCITY_DECAY).normalize().multiplyScalar(this.bulletVelocity);
 
         //this.alive = true;
         this.damage = 1

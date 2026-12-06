@@ -199,6 +199,12 @@ export const materials = {
         metalness: 1.0,
         roughness: 0.35,
     }),
+    
+    shield: new THREE.MeshStandardMaterial({
+        color: '#7a4a1a',
+        metalness: 0.1,
+        roughness: 0.6,
+    }),
 };
 
 // Gira a textura da porta em 90 graus

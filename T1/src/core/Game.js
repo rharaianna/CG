@@ -18,6 +18,9 @@ import { Tooltip } from './Tooltip.js';
 import { Key } from '../entity/Key.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { EVENTS } from './events.enum.js';
+
+import { Shield } from '../models/Shield.js';
+
 import { KEYS } from '../entity/key.config.js';
 import { UI } from './UI.js';
 import { AudioManager } from './AudioManager.js';
@@ -108,6 +111,7 @@ export class Game {
             dolphin: this.objects.loadDolphin(),
 
             crossbow: this.objects.loadCrossbow(),
+            shield: this.objects.loadShield(),
 
             arrow: this.objects.loadArrow(),
             stone: this.objects.loadGreyStone(),
@@ -119,6 +123,9 @@ export class Game {
 
         this.scene.add(this.playerCamera);
 
+        //configureShadows(this.gun.object);
+        //this.playerCamera.add(this.gun.object);
+        
         this.audio = new AudioManager(this.playerCamera);
 
         Torch.instances.forEach(({ fire }) => {
@@ -148,6 +155,8 @@ export class Game {
         this.bullets = [];
         this.enemies = [];
         this.keys = new Set();
+        this.keysSave = new Set();
+        this.gotAllKeys = false
         this.keysEntity = [];
 
         this.fps = 0;
@@ -168,6 +177,8 @@ export class Game {
         document.body.appendChild(this.labelRenderer.domElement);
 
         this.readyToFinish = false;
+
+        this.isShieldUp = false;
     }
 
     // ------------------------------------------------------------------
@@ -343,7 +354,13 @@ export class Game {
     setPlayerView(active) {
         this.canShoot = active;
         this.timerToShoot = 0;
-        //this.gun.object.visible = active;
+        this.gun?.setVisible(active);
+        this.shield?.setVisible(active);
+        if (!active) {
+            this.isShieldUp = false;
+            this.gun?.reset();      // besta volta à mão
+            this.shield?.reset();   // escudo volta a ficar guardado
+        }
         if (this.crosshair) this.crosshair.style.display = active ? '' : 'none';
     }
 
@@ -508,8 +525,7 @@ export class Game {
 
             this.audio.load(
                 'player_damage',
-                'src/assets/sounds/real_player_damage.mp3',
-                //'src/assets/sounds/player_damage.mp3',
+                'src/assets/sounds/player_damage.mp3',
                 false,
                 0.8,
             ),
@@ -523,15 +539,22 @@ export class Game {
                     [3, 5]
                 ]
             ),
-
+            
             this.audio.load(
                 'ghost_damage',
                 'src/assets/sounds/ghost_damage.mp3',
                 false,
                 0.5,
+            ),
+            
+            this.audio.load(
+                'ghost_shoot',
+                'src/assets/sounds/ghost_shoot.mp3',
+                false,
+                0.5,
                 [
-                    [1, 1.5]
-                ]
+                    [0.5, 1.5]
+                ],
             ),
 
             this.audio.load(
@@ -642,7 +665,6 @@ export class Game {
 
             await texturesReady;
 
-
             const gltf = await new GLTFLoader().loadAsync(
                 new URL('../assets/skybox/forest_clearing_1_top_skybox.glb', import.meta.url).href
             );
@@ -666,8 +688,6 @@ export class Game {
                 this.scene.background = this.skyboxTexture;
             }
 
-
-
             const entries = Object.entries(this.models);
 
             const loadedModels = await Promise.all(
@@ -679,6 +699,10 @@ export class Game {
 
             this.models = Object.fromEntries(loadedModels);
 
+            // cria o escudo
+            this.gun = new Gun( this.playerCamera, this.models.crossbow, this.models.arrow);
+            this.shield = new Shield(this.playerCamera, this.models.shield)
+
             // a floresta só pode ser plantada depois que os modelos carregaram
             this.world.forest.plant(this.models);
             configureShadows(this.world.forest.trees);
@@ -688,14 +712,6 @@ export class Game {
             // this.worldOctree.clear();
             // this.worldOctree.fromGraphNode(this.world.collisionEnabledGroup);
 
-            this.gun = new Gun(
-                this.playerCamera,
-                this.models.crossbow,
-                this.models.arrow
-            );
-
-            //this.playerCamera.add(this.gun.object);
-            //configureShadows(this.gun.object);
 
             this.setPlayerView(false);   // arma e mira escondidas na vista aérea
 
@@ -733,6 +749,7 @@ export class Game {
     }
 
     pause() {
+        this.isShieldUp = false;
         if (this.state.current !== GAME_STATES.PLAYING) return;
 
         if (this.pointerControls.isLocked) {
@@ -916,6 +933,10 @@ export class Game {
     render() {
         if (!this.ready) return;
 
+        const s = this.state.current;
+        this.tooltip.setVisible(s === GAME_STATES.PLAYING || s === GAME_STATES.PAUSED);
+
+
         this.update();
 
         const cam = this.getActiveCamera();
@@ -927,7 +948,10 @@ export class Game {
     updateTooltip() {
         this.tooltip.update({
             fps: this.fps,
-            life: this.player.life
+            life: this.player.life,
+            maxLife: this.player.maxLife,
+            isInvencible: this.state.isInvencible,
+            weapon: this.isShieldUp ? 'shield' : 'crossbow',
         });
     }
 
@@ -971,9 +995,10 @@ export class Game {
             }
         }
 
-        this.gun.update();
-        this.gun.setArrowVisible(this.canShoot && inPlayerView);
-
+        this.gun.update(deltaTime, !this.isShieldUp);
+        this.shield.update(deltaTime, this.isShieldUp)
+        this.gun.setArrowVisible(this.canShoot && this.pointerControlsOn)
+    
         this.updateTooltip();
         this.updatePlayer(deltaTime);
 
@@ -1244,6 +1269,7 @@ export class Game {
         if (this.state.current !== GAME_STATES.PLAYING) return;
         if (this.cameraMode !== CAMERA.PLAYER) return;
         if (!this.pointerControls.isLocked) return;
+        if (this.isShieldUp || !this.gun.isReady()) return;   // novo
         if (!this.canShoot) return;
 
         this.gun.shoot(
@@ -1261,15 +1287,17 @@ export class Game {
 
     playerTakeDamage() {
 
-        if (this.state.isInvincible)
+        if (this.state.isInvencible)
             return;
 
-        const damage = 1;
+        // cai em 10% no normal
+        const damageRatio = this.isShieldUp ? 0.01 * this : 0.1;
+        const damage = damageRatio * this.player.maxLife;
 
-        this.player.life -= damage;
+        this.player.life -= damage
 
         this.audio.play("player_damage", {
-            pitch: ((this.player.life + 5) / 5)
+            pitch: 1.3
         });
 
         if (this.player.life <= 0) {
@@ -1288,6 +1316,14 @@ export class Game {
         );
 
         this.keysEntity.push(key);
+    }
+
+    // método novo
+    setShield(up) {
+        // só levanta o escudo jogando, na câmera do jogador
+        const canUse = this.state.current === GAME_STATES.PLAYING &&
+                    this.cameraMode === CAMERA.PLAYER;
+        this.isShieldUp = up && canUse;
     }
 
     // ------------------------------------------------------------------
@@ -1355,10 +1391,14 @@ export class Game {
     handleEnemyShoot(body) {
 
         // não faz sentido atirar nesse modo
-        if (this.state.isInvincible)
+        if (this.state.isInvencible)
             return;
 
-        const { bullet } = body;
+        const { bullet, behavior } = body;
+
+        if(behavior == BEHAVIOR.FLYING)
+            this.audio.play("ghost_shoot", { fadeOut: 0.1, pitch: 1.5, fadeOut: 0.1 })
+        else this.audio.play("tree_shoot", { fadeOut: 0.1, fadeOut: 0.1 })
 
         bullet.mesh.visible = true;
         this.bullets.push(bullet);
@@ -1426,9 +1466,20 @@ export class Game {
     collectAllKeys() {
         if (!this.ready) return;
 
-        Object.values(KEYS).forEach(key => {
-            this.keys.add(key);
-        });
+        if (!this.gotAllKeys) {
+            // Salva uma cópia do estado atual
+            this.keysSave = new Set(this.keys);
+
+            // Adiciona todas as chaves
+            this.keys = new Set(Object.values(KEYS));
+
+            this.gotAllKeys = true;
+        } else {
+            // Restaura o estado anterior
+            this.keys = new Set(this.keysSave);
+
+            this.gotAllKeys = false;
+        }
 
         this.updateKeys();
     }
@@ -1437,11 +1488,11 @@ export class Game {
         return new Enemy(this.scene, area, {
             ...config,
             model: this.models[config.model],
-            bulletModel: this.models.crossbow,
+            bulletModel: this.models[config.bulletModel],
         });
     }
 
     toggleInvincibleMode() {
-        this.state.isInvincible = !this.state.isInvincible;
+        this.state.isInvencible = !this.state.isInvencible;
     }
 }

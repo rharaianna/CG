@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PlayerController } from "./PlayerController.js";
 import { PlayerPhysics } from "./PlayerPhysics.js";
 
-const INITIAL_LIFE = 5
+const INITIAL_LIFE = 10
 const INITIAL_POSITION = new THREE.Vector3(0, 5, 110)
 
 export class Player {
@@ -17,6 +17,7 @@ export class Player {
     this.isMoving = false
     this.speed = 1.8
     this.life = INITIAL_LIFE
+    this.maxLife = INITIAL_LIFE
 
     this.movingAudioTimer = 0;
   }
