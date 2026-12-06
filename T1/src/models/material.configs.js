@@ -70,6 +70,15 @@ const woodColor = loadTexture('../assets/textures/weathered_plank_siding_diff_1k
 const woodRough = loadTexture('../assets/textures/weathered_plank_siding_rough_1k.png');
 const woodHeight = loadTexture('../assets/textures/weathered_plank_siding_disp_1k.png');
 
+const logColor = loadTexture('../assets/textures/dark_rock_diff_1k.png', true)
+const logRough = loadTexture('../assets/textures/dark_rock_rough_1k.png')
+const logHeight = loadTexture('../assets/textures/dark_rock_disp_1k.png')
+
+const rustColor = loadTexture('../assets/textures/rusty_metal_04_diff_1k.png', true)
+const rustRough = loadTexture('../assets/textures/rusty_metal_04_rough_1k.png')
+const rustHeight = loadTexture('../assets/textures/rusty_metal_04_disp_1k.png')
+
+
 // ==========================================
 // Funções específicas para exportar
 // ==========================================
@@ -105,6 +114,14 @@ export function createWoodMaterial(repeatX, repeatY) {
     return createTexturedMaterial(woodColor, woodRough, woodHeight, repeatX, repeatY);
 }
 
+export function createBlackRockMaterial(repeatX, repeatY) {
+    return createTexturedMaterial(logColor, logRough, logHeight, repeatX, repeatY);
+}
+
+export function createRuskMaterial(repeatX, repeatY) {
+    return createTexturedMaterial(rustColor, rustRough, rustHeight, repeatX, repeatY);
+}
+
 // ==========================================
 //  Lista de materiais prontos
 // ==========================================
@@ -120,6 +137,18 @@ export const materials = {
     castleSoilTrail: createSoilPathMaterial(0.5, 0.5),
     castleSoil: createSoilPathMaterial(0.2, 0.5),
     rotten_wood: createWoodMaterial(1, 1),
+    blackRock: createBlackRockMaterial(1, 1),
+    
+    rust: new THREE.MeshStandardMaterial({
+        map: rustColor,
+        roughnessMap: rustRough,
+        bumpMap: rustHeight,
+        color: new THREE.Color().setRGB(1.35, 1.25, 1.12),
+        bumpScale: 0.04,
+        roughness: 1,
+    }),
+    
+    
 
     bricks: new THREE.MeshStandardMaterial({
         map: sandstoneColor,
