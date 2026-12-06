@@ -108,7 +108,7 @@ export class Torch extends Model {
 
         let xs = posicoes;                 
         if (!xs) {                         
-            xs = [0];si
+            xs = [0];
             if (temPortao) {
                 const x = (doorConfig.larguraPortao ?? largura / 2) / 2 + 1.5;
                 xs = x <= largura / 2 - 0.5 ? [-x, x] : [];
