@@ -29,23 +29,46 @@ function loadTexture(path, isColor = false) {
 }
 
 
-function createTexturedMaterial(colorTex, roughTex, bumpTex, repeatX, repeatY, tintColor = '#ffffff', bumpScale = 0.12) {
+function createTexturedMaterial({
+    colorTex,
+    roughTex,
+    normalTex = null,
+    bumpTex = null,
+    repeatX = 1,
+    repeatY = 1,
+    tintColor = '#ffffff',
+    bumpScale = 3,
+    normalScale = 1.5,
+    roughness = 0.85,
+}) {
     const map = colorTex.clone();
-    const roughnessMap = roughTex.clone();
-    const bumpMap = bumpTex.clone();
-
     map.repeat.set(repeatX, repeatY);
-    roughnessMap.repeat.set(repeatX, repeatY);
-    bumpMap.repeat.set(repeatX, repeatY);
 
-    return new THREE.MeshStandardMaterial({
-        map: map,
-        roughnessMap: roughnessMap,
-        bumpMap: bumpMap,
+    const params = {
+        map,
         color: tintColor,
-        bumpScale: 2,
-        roughness: 0.85,
-    });
+        roughness,
+    };
+
+    if (roughTex) {
+        const roughnessMap = roughTex.clone();
+        roughnessMap.repeat.set(repeatX, repeatY);
+        params.roughnessMap = roughnessMap;
+    }
+
+    if (normalTex) {
+        const normalMap = normalTex.clone();
+        normalMap.repeat.set(repeatX, repeatY);
+        params.normalMap = normalMap;
+        params.normalScale = new THREE.Vector2(normalScale, normalScale);
+    } else if (bumpTex) {
+        const bumpMap = bumpTex.clone();
+        bumpMap.repeat.set(repeatX, repeatY);
+        params.bumpMap = bumpMap;
+        params.bumpScale = bumpScale;
+    }
+
+    return new THREE.MeshStandardMaterial(params);
 }
 
 // ==========================================
@@ -54,41 +77,40 @@ function createTexturedMaterial(colorTex, roughTex, bumpTex, repeatX, repeatY, t
 
 const grassTexture = loadTexture('../assets/textures/grass.jpg', true);
 
-const sandstoneColor = loadTexture('../assets/textures/bricks_0019_color_1k.jpg', true);
-const sandstoneRough = loadTexture('../assets/textures/bricks_0019_roughness_1k.jpg');
-const sandstoneHeight = loadTexture('../assets/textures/bricks_0019_height_1k.png');
+const sandstoneColor = loadTexture('../assets/textures/large_sandstone_blocks_01_diff_1k.jpg', true);
+const sandstoneRough = loadTexture('../assets/textures/large_sandstone_blocks_01_rough_1k.jpg');
+const sandstoneNormal = loadTexture('../assets/textures/large_sandstone_blocks_01_nor_gl_1k.png');
 
 const roofColor = loadTexture('../assets/textures/Poliigon_WoodRoofShingle_7834_BaseColor.jpg', true);
 const roofRough = loadTexture('../assets/textures/Poliigon_WoodRoofShingle_7834_Roughness.jpg');
-const roofHeight = loadTexture('../assets/textures/Poliigon_WoodRoofShingle_7834_Displacement.jpg');
+const roofNormal = loadTexture('../assets/textures/Poliigon_WoodRoofShingle_7834_Normal.png');
 
 const soilColor = loadTexture('../assets/textures/GroundDirtWeedsPatchy004_COL_1K.jpg', true);
-const soilRough = loadTexture('../assets/textures/GroundDirtWeedsPatchy004_AO_1K.jpg');
-const soilHeight = loadTexture('../assets/textures/GroundDirtWeedsPatchy004_DISP_1K.jpg');
+const soilNormal = loadTexture('../assets/textures/GroundDirtWeedsPatchy004_NRM_1K.jpg');
 
 const woodColor = loadTexture('../assets/textures/weathered_plank_siding_diff_1k.png', true);
 const woodRough = loadTexture('../assets/textures/weathered_plank_siding_rough_1k.png');
-const woodHeight = loadTexture('../assets/textures/weathered_plank_siding_disp_1k.png');
+const woodNormal = loadTexture('../assets/textures/weathered_plank_siding_nor_gl_1k.png');
 
 const logColor = loadTexture('../assets/textures/dark_rock_diff_1k.png', true)
 const logRough = loadTexture('../assets/textures/dark_rock_rough_1k.png')
-const logHeight = loadTexture('../assets/textures/dark_rock_disp_1k.png')
+const logNormal = loadTexture('../assets/textures/dark_rock_nor_gl_1k.png')
 
 const rustYellowColor = loadTexture('../assets/textures/yellow_rust_diff.png', true)
 const rustYellowRough = loadTexture('../assets/textures/yellow_rust_rough.png')
-const rustYellowHeight = loadTexture('../assets/textures/yellow_rust_disp.png')
+const rustYellowNormal = loadTexture('../assets/textures/yellow_rust_nor.png')
 
 const redFabricColor = loadTexture('../assets/textures/red_fabric_diff.png', true)
 const redFabricRough = loadTexture('../assets/textures/red_fabric_rough.png')
-const redFabricHeight = loadTexture('../assets/textures/red_fabric_disp.png')
+const redFabricNormal = loadTexture('../assets/textures/red_fabric_nor.png')
 
 const greenMossColor = loadTexture('../assets/textures/green_moss_diff.png', true)
 const greenMossRough = loadTexture('../assets/textures/green_moss_rough.png')
-const greenMossHeight = loadTexture('../assets/textures/green_moss_disp.png')
+const greenMossNormal = loadTexture('../assets/textures/green_moss_nor.png')
 
 const blueMetalColor = loadTexture('../assets/textures/blue_metal_diff.png', true)
 const blueMetalRough = loadTexture('../assets/textures/blue_metal_rough.png')
-const blueMetalHeight = loadTexture('../assets/textures/blue_metal_disp.png')
+const blueMetalNormal = loadTexture('../assets/textures/blue_metal_nor.png')
 
 
 // ==========================================
@@ -106,49 +128,124 @@ export function createGrassMaterial(width = 12, depth = 12, tileSize = 12) {
     });
 }
 
-export function createStoneMaterial(repeatX, repeatY) {
-    return createTexturedMaterial(sandstoneColor, sandstoneRough, sandstoneHeight, repeatX, repeatY, 'rgb(255, 255, 255)');
+export function createStoneMaterial(repeatX, repeatY, normalScale = 1.5) {
+    return createTexturedMaterial({
+        colorTex: sandstoneColor,
+        roughTex: sandstoneRough,
+        normalTex: sandstoneNormal,
+        repeatX,
+        repeatY,
+        tintColor: 'rgb(255, 255, 255)',
+        normalScale,
+    });
 }
 
-export function createRoofMaterial(repeatX, repeatY) {
-    return createTexturedMaterial(roofColor, roofRough, roofHeight, repeatX, repeatY, 'rgb(255, 243, 250)');
+export function createRoofMaterial(repeatX, repeatY, normalScale = 1.5) {
+    return createTexturedMaterial({
+        colorTex: roofColor,
+        roughTex: roofRough,
+        normalTex: roofNormal,
+        repeatX,
+        repeatY,
+        tintColor: 'rgb(255, 243, 250)',
+        normalScale,
+    });
 }
 
-export function createRoofMaterial2(repeatX, repeatY) {
-    return createTexturedMaterial(roofColor, roofRough, roofHeight, repeatX, repeatY, 'rgb(235, 244, 255)');
+export function createRoofMaterial2(repeatX, repeatY, normalScale = 1.5) {
+    return createTexturedMaterial({
+        colorTex: roofColor,
+        roughTex: roofRough,
+        normalTex: roofNormal,
+        repeatX,
+        repeatY,
+        tintColor: 'rgb(235, 244, 255)',
+        normalScale,
+    });
 }
 
-export function createSoilPathMaterial(repeatX, repeatY) {
-    return createTexturedMaterial(soilColor, soilRough, soilHeight, repeatX, repeatY, 'rgb(235, 244, 255)');
+export function createSoilPathMaterial(repeatX, repeatY, normalScale = 3.5, roughness = 0.6) {
+    return createTexturedMaterial({
+        colorTex: soilColor,
+        roughTex: null,
+        normalTex: soilNormal,
+        repeatX,
+        repeatY,
+        tintColor: 'rgb(235, 244, 255)',
+        normalScale,
+        roughness,
+    });
 }
 
-export function createWoodMaterial(repeatX, repeatY) {
-    return createTexturedMaterial(woodColor, woodRough, woodHeight, repeatX, repeatY);
+export function createWoodMaterial(repeatX, repeatY, normalScale = 1.5) {
+    return createTexturedMaterial({
+        colorTex: woodColor,
+        roughTex: woodRough,
+        normalTex: woodNormal,
+        repeatX,
+        repeatY,
+        normalScale,
+    });
 }
 
 
-export function createBlackRockMaterial(repeatX, repeatY) {
-    return createTexturedMaterial(logColor, logRough, logHeight, repeatX, repeatY);
+export function createBlackRockMaterial(repeatX, repeatY, normalScale = 1.5) {
+    return createTexturedMaterial({
+        colorTex: logColor,
+        roughTex: logRough,
+        normalTex: logNormal,
+        repeatX,
+        repeatY,
+        normalScale,
+    });
 }
 
-export function createRedMaterial(repeatX, repeatY) {
-    return createTexturedMaterial(redFabricColor, redFabricRough, redFabricHeight, repeatX, repeatY);
+export function createRedMaterial(repeatX, repeatY, normalScale = 1.5) {
+    return createTexturedMaterial({
+        colorTex: redFabricColor,
+        roughTex: redFabricRough,
+        normalTex: redFabricNormal,
+        repeatX,
+        repeatY,
+        normalScale,
+    });
 }
 
-export function createYellowMaterial(repeatX, repeatY) {
-    return createTexturedMaterial(rustYellowColor, rustYellowRough, rustYellowHeight, repeatX, repeatY);
+export function createYellowMaterial(repeatX, repeatY, normalScale = 1.5) {
+    return createTexturedMaterial({
+        colorTex: rustYellowColor,
+        roughTex: rustYellowRough,
+        normalTex: rustYellowNormal,
+        repeatX,
+        repeatY,
+        normalScale,
+    });
 }
 
-export function createGreenMaterial(repeatX, repeatY) {
-    return createTexturedMaterial(greenMossColor, greenMossRough, greenMossHeight, repeatX, repeatY);
+export function createGreenMaterial(repeatX, repeatY, normalScale = 1.5) {
+    return createTexturedMaterial({
+        colorTex: greenMossColor,
+        roughTex: greenMossRough,
+        normalTex: greenMossNormal,
+        repeatX,
+        repeatY,
+        normalScale,
+    });
 }
 
-export function createBlueMaterial(repeatX, repeatY) {
-    return createTexturedMaterial(blueMetalColor, blueMetalRough, blueMetalHeight, repeatX, repeatY);
+export function createBlueMaterial(repeatX, repeatY, normalScale = 1.5) {
+    return createTexturedMaterial({
+        colorTex: blueMetalColor,
+        roughTex: blueMetalRough,
+        normalTex: blueMetalNormal,
+        repeatX,
+        repeatY,
+        normalScale,
+    });
 }
 
 function createFaceMaterial(baseMaterial, repeatX, repeatY, look = {}) {
-    const { brightness = 1, glow = 0, bumpScale, anisotropy } = look;
+    const { brightness = 1, glow = 0, bumpScale, normalScale, anisotropy } = look;
     const material = baseMaterial.clone();
 
     for (const property of [
@@ -174,6 +271,9 @@ function createFaceMaterial(baseMaterial, repeatX, repeatY, look = {}) {
 
     // relevo mais suave
     if (bumpScale !== undefined) material.bumpScale = bumpScale;
+    if (normalScale !== undefined && material.normalMap) {
+        material.normalScale = new THREE.Vector2(normalScale, normalScale);
+    }
 
     // brilho próprio usando a própria textura de cor
     if (glow > 0 && material.map) {
@@ -228,32 +328,32 @@ export function createBoxMixedMaterials(
 
 export const materials = {
     grass: createGrassMaterial(),
-    castleRoof: createRoofMaterial(2, 2),
-    castleRoof2: createRoofMaterial2(2, 2),
-    castleWall: createStoneMaterial(1, 1),
-    castleTower: createStoneMaterial(1, 1),
-    castleMerlons: createStoneMaterial(1, 1),
-    castleSoilPath: createSoilPathMaterial(1, 12),
-    castleSoilTrail: createSoilPathMaterial(0.2, 0.2),
-    castleSoil: createSoilPathMaterial(0.2, 0.5),
-    rotten_wood: createWoodMaterial(1, 1),
-    blackRock: createBlackRockMaterial(2, 2),
-    redFabric: createRedMaterial(2, 2),
-    yellowRust: createYellowMaterial(1, 1),
-    greenMoss: createGreenMaterial(1, 1),
-    blueMetal: createBlueMaterial(1, 1),
-    rotten_wood_torch: createWoodMaterial(1, 1),
+    castleRoof: createRoofMaterial(2, 2, 1.5),
+    castleRoof2: createRoofMaterial2(2, 2, 1.5),
+    castleWall: createStoneMaterial(1, 1, 1.5),
+    castleTower: createStoneMaterial(1, 1, 1.5),
+    castleMerlons: createStoneMaterial(1, 1, 1.5),
+    castleSoilPath: createSoilPathMaterial(1, 34, 3.5),
+    castleSoilTrail: createSoilPathMaterial(0.2, 0.2, 3.5),
+    castleSoil: createSoilPathMaterial(0.2, 0.5, 3.5),
+    rotten_wood: createWoodMaterial(1, 1, 1.5),
+    blackRock: createBlackRockMaterial(2, 2, 1.5),
+    redFabric: createRedMaterial(2, 2, 1.5),
+    yellowRust: createYellowMaterial(1, 1, 1.5),
+    greenMoss: createGreenMaterial(1, 1, 1.5),
+    blueMetal: createBlueMaterial(1, 1, 1.5),
+    rotten_wood_torch: createWoodMaterial(1, 1, 1.5),
 
-    rotten_wood_stairs: createWoodMaterial(1.8, 0.1),
-    rotten_wood_secfloor: createWoodMaterial(8, 10),
-    rotten_wood_door: createWoodMaterial(1, 0.5),
+    rotten_wood_stairs: createWoodMaterial(1.8, 0.1, 1.5),
+    rotten_wood_secfloor: createWoodMaterial(8, 10, 1.5),
+    rotten_wood_door: createWoodMaterial(1, 0.5, 1.5),
 
     bricks: new THREE.MeshStandardMaterial({
         map: sandstoneColor,
         roughnessMap: sandstoneRough,
-        bumpMap: sandstoneHeight,
+        normalMap: sandstoneNormal,
         color: new THREE.Color().setRGB(1.35, 1.25, 1.12),
-        bumpScale: 0.04,
+        normalScale: new THREE.Vector2(1.5, 1.5),
         roughness: 1,
     }),
 
@@ -292,7 +392,9 @@ export const materials = {
     materials.rotten_wood_door.map,
     materials.rotten_wood_door.roughnessMap,
     materials.rotten_wood_door.bumpMap,
+    materials.rotten_wood_door.normalMap,
 ].forEach((t) => {
+    if (!t) return;
     t.center.set(0.5, 0.5);
     t.rotation = Math.PI / 2; // use -Math.PI / 2 para girar pro outro lado
 });
@@ -302,7 +404,9 @@ export const materials = {
     materials.rotten_wood_torch.map,
     materials.rotten_wood_torch.roughnessMap,
     materials.rotten_wood_torch.bumpMap,
+    materials.rotten_wood_torch.normalMap,
 ].forEach((t) => {
+    if (!t) return;
     t.center.set(0.5, 0.5);
     t.rotation = -Math.PI/2;   // se ficar de cabeça pra baixo/espelhado, use -Math.PI / 2
 });

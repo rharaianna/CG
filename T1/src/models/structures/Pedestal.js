@@ -52,19 +52,19 @@ export class Pedestal extends Model {
         const receptaclesConfigs = [
             {
                 x: dist, z: dist, rot: 0, key: KEYS.SECOND, texA: materials.blueMetal, tile: 1.2,
-                look: { brightness: 1.5, glow: 0.25, bumpScale: 0.3, anisotropy: 16 }
+                look: { brightness: 1.5, glow: 0.25, bumpScale: 3, anisotropy: 16 }
             },
             {
                 x: -dist, z: dist, rot: Math.PI, key: KEYS.THIRD, texA: materials.redFabric, tile: 1.5,
-                look: { brightness: 2, glow: 0.30, bumpScale: 0.35, anisotropy: 16 }
+                look: { brightness: 2, glow: 0.30, bumpScale: 3, anisotropy: 16 }
             },
             {
                 x: -dist, z: -dist, rot: Math.PI, key: KEYS.FIRST, texA: materials.greenMoss, tile: 1.2,
-                look: { brightness: 1.5, glow: 0.25, bumpScale: 0.3, anisotropy: 16 }
+                look: { brightness: 1.5, glow: 0.25, bumpScale: 3, anisotropy: 16 }
             },
             {
                 x: dist, z: -dist, rot: 0, key: KEYS.FOURTH, texA: materials.yellowRust, tile: 1.5,
-                look: { brightness: 1.4, glow: 0.20, bumpScale: 0.3, anisotropy: 16 }
+                look: { brightness: 1.4, glow: 0.20, bumpScale: 3, anisotropy: 16 }
             },
         ];
 
