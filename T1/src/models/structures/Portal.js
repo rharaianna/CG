@@ -102,12 +102,9 @@ export class Portal extends Model {
             handleEvent({ type: EVENTS.END_GAME, body: {}})
         }
 
-        // Perto: tampa desaparece.
-        // Longe: tampa volta ao tamanho original.
-        const targetRadius =
-            distance <= this.interactionDistance
-                ? 0
-                : this.radius;
+        // O pedestal só ativa o portal quando todos os receptáculos têm chave.
+        // A partir dessa ativação, a tampa abre sem depender da distância do jogador.
+        const targetRadius = 0;
 
         // Suaviza a transição.
         const factor =
