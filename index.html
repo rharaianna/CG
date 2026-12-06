@@ -8,6 +8,10 @@
    <link rel="stylesheet" href="./html/resources/default.css">
    <link rel="stylesheet" href="./T1/src/entity/styles.css">
    <meta name="viewport" content="width=device-width, initial-scale=1">
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="./T1/src/screens/styles.css">
 </head>
 
 <body>
@@ -16,8 +20,8 @@
    <script type="importmap">
          {
             "imports": {
-               "three": "../build/three.module.js",
-               "three/addons/": "../build/jsm/",
+               "three": "./build/three.module.js",
+               "three/addons/": "./build/jsm/",
                "three-mesh-bvh": "https://unpkg.com/three-mesh-bvh@0.7.3/build/index.module.js",
                "three-bvh-csg": "https://unpkg.com/three-bvh-csg@0.0.16/build/index.module.js"
             }
@@ -27,6 +31,8 @@
    <div id="webgl-output">
       <script type="module" src="./T1/src/main.js"></script>
    </div>
+
+   <div id="screen-container"></div>
    <style>
       #crosshair {
          position: fixed;

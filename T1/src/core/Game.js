@@ -469,12 +469,13 @@ export class Game {
     }
 
     async loadAllAudios() {
+        const sound = (file) => new URL(`../assets/sounds/${file}`, import.meta.url).href;
 
         await Promise.all([
 
             this.audio.load(
                 'open_door',
-                'src/assets/sounds/door.mp3',
+                sound('door.mp3'),
                 false,
                 1,
                 [
@@ -486,7 +487,7 @@ export class Game {
 
             this.audio.load(
                 'close_door',
-                'src/assets/sounds/door.mp3',
+                sound('door.mp3'),
                 false,
                 1,
                 [
@@ -498,14 +499,14 @@ export class Game {
 
             this.audio.load(
                 'ending',
-                'src/assets/sounds/ending.mp3',
+                sound('ending.mp3'),
                 true,
                 0.5,
             ),
 
             this.audio.load(
                 'pedestal_active',
-                'src/assets/sounds/besta_load.mp3',
+                sound('besta_load.mp3'),
                 true,
                 1,
                 [
@@ -515,7 +516,7 @@ export class Game {
 
             this.audio.load(
                 'tree_damage',
-                'src/assets/sounds/tree_damage.mp3',
+                sound('tree_damage.mp3'),
                 false,
                 0.8,
                 [
@@ -525,14 +526,14 @@ export class Game {
 
             this.audio.load(
                 'player_damage',
-                'src/assets/sounds/player_damage.mp3',
+                sound('player_damage.mp3'),
                 false,
                 0.8,
             ),
 
             this.audio.load(
                 'tree_dead',
-                'src/assets/sounds/tree_dead.mp3',
+                sound('tree_dead.mp3'),
                 false,
                 0.5,
                 [
@@ -542,14 +543,14 @@ export class Game {
             
             this.audio.load(
                 'ghost_damage',
-                'src/assets/sounds/ghost_damage.mp3',
+                sound('ghost_damage.mp3'),
                 false,
                 0.5,
             ),
             
             this.audio.load(
                 'ghost_shoot',
-                'src/assets/sounds/ghost_shoot.mp3',
+                sound('ghost_shoot.mp3'),
                 false,
                 0.5,
                 [
@@ -559,21 +560,21 @@ export class Game {
 
             this.audio.load(
                 'ghost_dead',
-                'src/assets/sounds/ghost.mp3',
+                sound('ghost.mp3'),
                 false,
                 0.5,
             ),
 
             this.audio.load(
                 'key_collected',
-                'src/assets/sounds/key_collected.mp3',
+                sound('key_collected.mp3'),
                 false,
                 1,
             ),
 
             this.audio.load(
                 'key_floating',
-                'src/assets/sounds/key_floating.mp3',
+                sound('key_floating.mp3'),
                 true,
                 0.3,
                 [
@@ -585,7 +586,7 @@ export class Game {
 
             this.audio.load(
                 'key_on_pedestal',
-                'src/assets/sounds/key_on_pedestal.mp3',
+                sound('key_on_pedestal.mp3'),
                 true,
                 0.3,
                 [
@@ -597,14 +598,14 @@ export class Game {
 
             this.audio.load(
                 'key_putted',
-                'src/assets/sounds/key_putted.mp3',
+                sound('key_putted.mp3'),
                 false,
                 0.2,
             ),
 
             this.audio.load(
                 'symphony',
-                'src/assets/sounds/symphony.mp3',
+                sound('symphony.mp3'),
                 true,
                 2,
                 [
@@ -616,7 +617,7 @@ export class Game {
 
             this.audio.load(
                 'open_gate',
-                'src/assets/sounds/open_gate.mp3',
+                sound('open_gate.mp3'),
                 false,
                 0.3,
                 [
@@ -626,7 +627,7 @@ export class Game {
 
             this.audio.load(
                 'shoot',
-                'src/assets/sounds/besta_shoot.mp3',
+                sound('besta_shoot.mp3'),
                 true,
                 0.3,
                 [
@@ -637,14 +638,14 @@ export class Game {
 
             this.audio.load(
                 'load_besta',
-                'src/assets/sounds/besta_load.mp3',
+                sound('besta_load.mp3'),
                 true,
                 1,
             ),
 
             this.audio.load(
                 'walking',
-                'src/assets/sounds/walking.mp3',
+                sound('walking.mp3'),
                 false,
                 0.4,
                 [
