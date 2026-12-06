@@ -120,7 +120,7 @@ export class Bridge extends Model {
         const { walkwayWidth, walkwayHeight, walkwayLength, walkwayStartZ, walkwayEndZ } = this.dimensions
 
         const geometry = new THREE.BoxGeometry(walkwayWidth, walkwayHeight, walkwayLength)
-        const walkway = new THREE.Mesh(geometry, materials.bricks)
+        const walkway = new THREE.Mesh(geometry, materials.castleSoilPath)
 
         walkway.position.set(
             0,
@@ -143,7 +143,7 @@ export class Bridge extends Model {
         shape.closePath()
 
         const geometry = new THREE.ExtrudeGeometry(shape, { depth: walkwayHeight, bevelEnabled: false })
-        const entry = new THREE.Mesh(geometry, materials.bricks)
+        const entry = new THREE.Mesh(geometry, materials.castleSoil)
         entry.rotation.x = -Math.PI / 2
         entry.position.set(0, -walkwayHeight / 2 + SURFACE_OFFSET, -walkwayLength / 2)
 

@@ -125,6 +125,15 @@ export class FrontTower extends Model {
         } = doorConfig
 
         const holes = [...customHoles]
+
+        const windowWidth = wallWidth * 0.18
+        const windowHeight = wallHeight * 0.15
+        const windowY = wallHeight * 0.55
+        const windowOffsetX = wallWidth * 0.28
+        for (const x of [windowOffsetX, wallWidth - windowOffsetX - windowWidth]) {
+            holes.push({ x, y: windowY, width: windowWidth, height: windowHeight, type: 'arch' })
+        }
+
         if (portao && alturaPortao > 0 && larguraPortao > 0) {
             holes.push({
                 x: (wallWidth / 2) - (larguraPortao / 2),

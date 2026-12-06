@@ -3,7 +3,6 @@ import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 
 export const textureLoadingManager = new THREE.LoadingManager();
 const loader = new THREE.TextureLoader(textureLoadingManager);
-const exrLoader = new EXRLoader(textureLoadingManager);
 
 export const texturesReady = new Promise((resolve) => {
     textureLoadingManager.onLoad = resolve;
@@ -52,7 +51,9 @@ function createTexturedMaterial(colorTex, roughTex, bumpTex, repeatX, repeatY, t
 // Carregamento das imagens
 // ==========================================
 
-const grassTexture = loadTexture('../assets/textures/grass.jpg', true);
+const grassstoneColor = loadTexture('../assets/textures/grass_medium_01_diff_1k.png', true);
+const grasstoneRough = loadTexture('../assets/textures/grass_medium_01_rough_1k.png');
+const grasstoneHeight = loadTexture('../assets/textures/grass_medium_01_nor_gl_1k.png');
 
 const sandstoneColor = loadTexture('../assets/textures/bricks_0019_color_1k.jpg', true);
 const sandstoneRough = loadTexture('../assets/textures/bricks_0019_roughness_1k.jpg');
@@ -95,15 +96,9 @@ const blueMetalHeight = loadTexture('../assets/textures/blue_metal_disp.png')
 // Funções específicas para exportar
 // ==========================================
 
-export function createGrassMaterial(width = 12, depth = 12, tileSize = 12) {
-    const map = grassTexture.clone();
-    map.repeat.set(width / tileSize, depth / tileSize);
+export function createGrassMaterial(repeatX, repeatY) {
+   return createTexturedMaterial(grassstoneColor, grasstoneRough, grasstoneHeight, repeatX, repeatY, 'rgb(255, 255, 255)');
 
-    return new THREE.MeshStandardMaterial({
-        map: map,
-        color: 0xc8c9b8,
-        roughness: 1,
-    });
 }
 
 export function createStoneMaterial(repeatX, repeatY) {
@@ -234,7 +229,7 @@ export const materials = {
     castleTower: createStoneMaterial(1, 1),
     castleMerlons: createStoneMaterial(1, 1),
     castleSoilPath: createSoilPathMaterial(1, 12),
-    castleSoilTrail: createSoilPathMaterial(0.5, 0.5),
+    castleSoilTrail: createSoilPathMaterial(0.2, 0.2),
     castleSoil: createSoilPathMaterial(0.2, 0.5),
     rotten_wood: createWoodMaterial(1, 1),
     blackRock: createBlackRockMaterial(2, 2),
