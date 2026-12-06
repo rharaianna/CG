@@ -304,10 +304,10 @@ export class Tooltip {
         this.invencibleEl.style.display = isInvencible ? "flex" : "none";
 
         if (life !== this.last.life || maxLife !== this.last.maxLife) {
-            const current = Math.max(0, Math.ceil(life));
+            const current = Math.max(0, life);
             const ratio = Math.min(1, Math.max(0, life / maxLife));
 
-            this.lifeEl.textContent = `${current}/${maxLife}`;
+            this.lifeEl.textContent = `${current.toFixed(2)}/${maxLife}`;
             this.box.style.setProperty("--segments", maxLife);
             this.fillEl.style.width = `${Math.round(ratio * 100)}%`;
             this.box.dataset.level = ratio > 0.6 ? "ok" : ratio > 0.3 ? "warn" : "low";
