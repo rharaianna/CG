@@ -29,7 +29,7 @@ function loadTexture(path, isColor = false) {
 }
 
 
-function createTexturedMaterial(colorTex, roughTex, bumpTex, repeatX, repeatY, tintColor = '#ffffff') {
+function createTexturedMaterial(colorTex, roughTex, bumpTex, repeatX, repeatY, tintColor = '#ffffff', bumpScale = 0.12) {
     const map = colorTex.clone();
     const roughnessMap = roughTex.clone();
     const bumpMap = bumpTex.clone();
@@ -43,7 +43,7 @@ function createTexturedMaterial(colorTex, roughTex, bumpTex, repeatX, repeatY, t
         roughnessMap: roughnessMap,
         bumpMap: bumpMap,
         color: tintColor,
-        bumpScale: 3,
+        bumpScale: 2,
         roughness: 0.85,
     });
 }
@@ -166,7 +166,7 @@ export const materials = {
     rotten_wood: createWoodMaterial(1, 1),
     rotten_wood_stairs: createWoodMaterial(1.8, 0.1),
     rotten_wood_secfloor: createWoodMaterial(8, 10),
-    rotten_wood_door: createWoodMaterial(8, 10),
+    rotten_wood_door: createWoodMaterial(1, 0.5),
 
     bricks: new THREE.MeshStandardMaterial({
         map: sandstoneColor,
@@ -200,3 +200,13 @@ export const materials = {
         roughness: 0.35,
     }),
 };
+
+// Gira a textura da porta em 90 graus
+[
+    materials.rotten_wood_door.map,
+    materials.rotten_wood_door.roughnessMap,
+    materials.rotten_wood_door.bumpMap,
+].forEach((t) => {
+    t.center.set(0.5, 0.5);
+    t.rotation = Math.PI / 2; // use -Math.PI / 2 para girar pro outro lado
+});

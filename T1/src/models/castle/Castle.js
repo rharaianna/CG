@@ -404,7 +404,7 @@ export class Castle extends Model {
             config.x,
             this.y + config.y,
             config.z,
-            materials.rotten_wood,
+            materials.rotten_wood_door,
             config
         );
 
