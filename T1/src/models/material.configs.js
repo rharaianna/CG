@@ -237,11 +237,12 @@ export const materials = {
     castleSoilTrail: createSoilPathMaterial(0.5, 0.5),
     castleSoil: createSoilPathMaterial(0.2, 0.5),
     rotten_wood: createWoodMaterial(1, 1),
-    blackRock: createBlackRockMaterial(2,2),
-    redFabric: createRedMaterial(2,2),
+    blackRock: createBlackRockMaterial(2, 2),
+    redFabric: createRedMaterial(2, 2),
     yellowRust: createYellowMaterial(1, 1),
     greenMoss: createGreenMaterial(1, 1),
     blueMetal: createBlueMaterial(1, 1),
+    rotten_wood_torch: createWoodMaterial(1, 1),
 
     rotten_wood_stairs: createWoodMaterial(1.8, 0.1),
     rotten_wood_secfloor: createWoodMaterial(8, 10),
@@ -294,4 +295,14 @@ export const materials = {
 ].forEach((t) => {
     t.center.set(0.5, 0.5);
     t.rotation = Math.PI / 2; // use -Math.PI / 2 para girar pro outro lado
+});
+
+// Gira a madeira da tocha para o veio ficar na vertical
+[
+    materials.rotten_wood_torch.map,
+    materials.rotten_wood_torch.roughnessMap,
+    materials.rotten_wood_torch.bumpMap,
+].forEach((t) => {
+    t.center.set(0.5, 0.5);
+    t.rotation = -Math.PI/2;   // se ficar de cabeça pra baixo/espelhado, use -Math.PI / 2
 });
