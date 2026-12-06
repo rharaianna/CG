@@ -1,7 +1,7 @@
 import * as THREE from "three"
 import { Model } from "../Model.js"
 import { applyHolesToWall } from "../../utils/CSGModifiers.js"
-import { createStoneMaterial } from "../material.configs.js"
+import { materials, createBoxFaceMaterials } from "../material.configs.js"
 import { Torch } from "../structures/Torch.js";
 
 export class FrontTower extends Model {
@@ -26,35 +26,36 @@ export class FrontTower extends Model {
         const mainLateralCube = new THREE.BoxGeometry(MAIN_CUBE_WIDTH, MAIN_CUBE_HEIGHT, MAIN_CUBE_DEPTH)
 
         const merlonGeometry = new THREE.BoxGeometry(MERLON_WIDTH, MERLON_HEIGHT, MERLON_DEPTH);
+        const merlonMaterials = createBoxFaceMaterials(merlonMaterial, MERLON_WIDTH, MERLON_HEIGHT, MERLON_DEPTH);
 
-        const towerMaterial = createStoneMaterial(MAIN_CUBE_WIDTH / 6, height / 6)
-        const detailMaterial = createStoneMaterial((width / 5) / 6, height / 6)
+        const towerMaterials = createBoxFaceMaterials(materials.castleTower, MAIN_CUBE_WIDTH, MAIN_CUBE_HEIGHT, MAIN_CUBE_DEPTH)
 
-        let cube0 = new THREE.Mesh(mainCube, towerMaterial)
+        let cube0 = new THREE.Mesh(mainCube, towerMaterials)
         cube0 = this.renderWindows(doorConfig, cube0, width / 3, height, depth)
         cube0.translateZ(-depth / 3)
 
-        let cube1 = new THREE.Mesh(mainLateralCube, towerMaterial)
+        let cube1 = new THREE.Mesh(mainLateralCube, towerMaterials)
         cube1.translateX(width / 3)
 
-        let cube2 = new THREE.Mesh(mainLateralCube, towerMaterial)
+        let cube2 = new THREE.Mesh(mainLateralCube, towerMaterials)
         cube2.translateX(-width / 3)
 
         const FRONTAL_CUBE_DEPTH = depth / 3
         const frontalCube = new THREE.BoxGeometry(width / 5, height, FRONTAL_CUBE_DEPTH)
+        const frontalMaterials = createBoxFaceMaterials(materials.castleTower, width / 5, height, FRONTAL_CUBE_DEPTH)
 
-        let cube3 = new THREE.Mesh(frontalCube, detailMaterial)
+        let cube3 = new THREE.Mesh(frontalCube, frontalMaterials)
         cube3.translateX(width / 3)
         cube3.translateZ(depth / 2 + depth / 6)
 
-        let cube4 = new THREE.Mesh(frontalCube, detailMaterial)
+        let cube4 = new THREE.Mesh(frontalCube, frontalMaterials)
         cube4.translateX(-width / 3)
         cube4.translateZ(depth / 2 + FRONTAL_CUBE_DEPTH / 2)
 
         const addMerlonsX = (cube, positionsX, positionsZ) => {
             positionsX.forEach(xSide => {
                 positionsZ.forEach(zSide => {
-                    const merlon = new THREE.Mesh(merlonGeometry, merlonMaterial)
+                    const merlon = new THREE.Mesh(merlonGeometry, merlonMaterials)
                     merlon.position.set(
                         xSide * (MAIN_CUBE_WIDTH / 2 - MERLON_WIDTH / 2),
                         MAIN_CUBE_HEIGHT / 2 + MERLON_HEIGHT / 2,
@@ -68,7 +69,7 @@ export class FrontTower extends Model {
         const addMerlonsZ = (cube, positionsX, positionsZ) => {
             positionsX.forEach(xSide => {
                 positionsZ.forEach(zSide => {
-                    const merlon = new THREE.Mesh(merlonGeometry, merlonMaterial)
+                    const merlon = new THREE.Mesh(merlonGeometry, merlonMaterials)
                     merlon.position.set(
                         xSide * (MAIN_CUBE_WIDTH / 2 - MERLON_DEPTH / 2),
                         MAIN_CUBE_HEIGHT / 2 + MERLON_HEIGHT / 2,

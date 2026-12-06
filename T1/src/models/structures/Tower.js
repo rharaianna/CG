@@ -2,7 +2,7 @@ import * as THREE from "three"
 import { Model } from "../Model.js"
 import { Evaluator, Brush, SUBTRACTION } from 'three-bvh-csg';
 import { applyHolesToTower } from "../../utils/CSGModifiers.js";
-import { materials, createStoneMaterial } from "../material.configs.js";
+import { materials, createStoneMaterial, createBoxFaceMaterials } from "../material.configs.js";
 import { Torch } from "../structures/Torch.js";
 
 const evaluator = new Evaluator();
@@ -24,17 +24,19 @@ export class Tower extends Model {
 
         let cylinder = new THREE.Mesh(geometry, towerMaterial)
         let floor = new THREE.Mesh(innerGeometry, materials.rotten_wood)
-        let ceil = new THREE.Mesh(innerGeometry, materials.bricks)
+        let ceil = new THREE.Mesh(innerGeometry, createStoneMaterial(2, 2))
 
         const brickWidth = 0.2 * radius
         const brickDepth = 0.6 * radius
         const merlonsNumber = 8
+        const merlonGeometry = new THREE.BoxGeometry(brickWidth, brickHeight, brickDepth)
+        const merlonMaterials = createBoxFaceMaterials(merlonMaterial, brickWidth, brickHeight, brickDepth)
 
         // adiciona os merloes no c
         for (let i = 0; i < merlonsNumber; i++) {
 
             const angle = (i / merlonsNumber) * Math.PI * 2
-            const merlon = new THREE.Mesh(new THREE.BoxGeometry(brickWidth, brickHeight, brickDepth), merlonMaterial)
+            const merlon = new THREE.Mesh(merlonGeometry, merlonMaterials)
 
             merlon.position.set(
                 Math.cos(angle) * radius,

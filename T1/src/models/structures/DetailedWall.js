@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { Wall } from "./Wall.js";
+import { createBoxFaceMaterials } from "../material.configs.js";
 
 export class DetailedWall extends Wall {
     constructor(x, y, z, material, width, height, depth, towerWidth, towerDepth, radius, windowsConfig){
@@ -28,7 +29,7 @@ export class DetailedWall extends Wall {
         const denteGeometry = new THREE.BoxGeometry(denteWidth, height, depth)
         let dente = new THREE.Mesh(
             denteGeometry,
-            this.material
+            createBoxFaceMaterials(this.material, denteWidth, height, depth)
         );
         dente.translateZ(denteWidth/2 - depth/2)
         dente.translateX(-mainWidth/2)
@@ -39,7 +40,7 @@ export class DetailedWall extends Wall {
         const remainingGeometry = new THREE.BoxGeometry(remaining, height, depth)
         let remainingWall = new THREE.Mesh(
             remainingGeometry,
-            this.material
+            createBoxFaceMaterials(this.material, remaining, height, depth)
         );
         remainingWall.translateX(-mainWidth/2 -remaining/2 +depth/2)
         remainingWall.translateZ(denteWidth)
