@@ -1291,7 +1291,7 @@ export class Game {
             return;
 
         // cai em 10% no normal
-        const damageRatio = this.isShieldUp ? 0.01 * this : 0.1;
+        const damageRatio = this.isShieldUp ? 0.01 : 0.1;
         const damage = damageRatio * this.player.maxLife;
 
         this.player.life -= damage

@@ -7,8 +7,8 @@
 }
 
 :root {
-    --bg-1: #59ad94;
-    --bg-2: #ff7f29;
+    --bg-1: #3a2003;
+    --bg-2: #07371854;
     --bg-2-dark: #532b11;
 }
 
@@ -24,7 +24,7 @@ main {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    background: linear-gradient(45deg, var(--bg-1), var(--bg-2));
+    background: linear-gradient(90deg, var(--bg-1), var(--bg-2));
 }
 
 main h1 {
@@ -48,4 +48,11 @@ main .controls {
     color: var(--bg-2-dark);
     font-weight: bold;
     pointer-events: auto;
+}
+
+.screen-image {
+    max-width: 100%;
+    max-height: 50vh;
+    object-fit: contain;
+    border-radius: 25px;
 }
