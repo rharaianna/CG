@@ -63,7 +63,7 @@ export class Torch extends Model {
         this.fire.scale.copy(fireSize);
 
         // centro do fogo: ponta da tocha + deslocamento ao longo do eixo inclinado
-        this.fire.position.copy(tip).addScaledVector(torchUp, fireSize.y / 2 );
+        this.fire.position.copy(tip).addScaledVector(torchUp, fireSize.y / 2);
 
         // mesma inclinação da tocha
         this.fire.rotation.copy(torch.rotation);
@@ -165,5 +165,19 @@ export class Torch extends Model {
             parent.add(torch.object);
             return torch;
         });
+    }
+
+    // faces laterais (eixo X): faceX = posição X da face; lado = 1 (+X) ou -1 (-X)
+    static addToSideFace(parent, material, { z = 0, base, faceX, lado = 1, altura = 4, size = 0.4 }) {
+        const torch = new Torch(
+            faceX + lado * 2 * size,          // afasta da face
+            base + altura - 5 * size,
+            z,
+            material,
+            size,
+            lado > 0 ? 0 : Math.PI            // inclina para fora da face
+        );
+        parent.add(torch.object);
+        return torch;
     }
 }
