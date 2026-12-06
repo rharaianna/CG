@@ -4,6 +4,8 @@ import { Receptacle } from "./Receptacle.js";
 import { Portal } from "./Portal.js";
 import { KEYS } from "../../entity/key.config.js";
 import { EVENTS } from "../../core/events.enum.js";
+import { materials, createBoxMixedMaterials } from "../material.configs.js";
+
 
 export class Pedestal extends Model {
     constructor(scene, x, y, z, material, config = {}) {
@@ -42,27 +44,47 @@ export class Pedestal extends Model {
         // Os vértices do octógono (cilindro com 8 lados) ficam a `radius` do centro.
         // Posicionamos o receptáculo para que a quina externa fique um pouco
         // recuada em relação ao vértice do octógono.
-        const dist = radius - (2*Diag) ;
+        const dist = radius - (2 * Diag);
 
         const ry = height / 2 + receptacleHeight / 2;
 
         // na ordem para ficar condizente com o portal
         const receptaclesConfigs = [
-            { x:  dist, z:  dist, rot: Math.PI * 0.5, key: KEYS.SECOND },  // 45°
-            { x: -dist, z:  dist, rot: Math.PI, key: KEYS.THIRD},        // 135°
-            { x: -dist, z: -dist, rot: Math.PI * 1.5, key: KEYS.FIRST},  // 225°
-            { x:  dist, z: -dist, rot: 0, key: KEYS.FOURTH}               // 315°
+            {
+                x: dist, z: dist, rot: 0, key: KEYS.SECOND, texA: materials.blueMetal, tile: 1.2,
+                look: { brightness: 1.5, glow: 0.25, bumpScale: 0.3, anisotropy: 16 }
+            },
+            {
+                x: -dist, z: dist, rot: Math.PI, key: KEYS.THIRD, texA: materials.redFabric, tile: 1.5,
+                look: { brightness: 2, glow: 0.30, bumpScale: 0.35, anisotropy: 16 }
+            },
+            {
+                x: -dist, z: -dist, rot: Math.PI, key: KEYS.FIRST, texA: materials.greenMoss, tile: 1.2,
+                look: { brightness: 1.5, glow: 0.25, bumpScale: 0.3, anisotropy: 16 }
+            },
+            {
+                x: dist, z: -dist, rot: 0, key: KEYS.FOURTH, texA: materials.yellowRust, tile: 1.5,
+                look: { brightness: 1.4, glow: 0.20, bumpScale: 0.3, anisotropy: 16 }
+            },
         ];
 
         this.receptacles = [];
 
-        for (const { x, z, rot, key} of receptaclesConfigs) {
-            const item = new Receptacle(scene, x, ry, z, this.material, receptacle, key);
+        for (const { x, z, rot, key, texA, tile, look } of receptaclesConfigs) {
+            const faceMaterials = createBoxMixedMaterials(
+                materials.blackRock, texA,
+                receptacleWidth, receptacleHeight, receptacleDepth,
+                2, tile,
+                look
+            );
+
+            const item = new Receptacle(scene, x, ry, z, faceMaterials, receptacle, key);
             item.object.rotation.y = rot;
-            
+
             this.add(item);
             this.receptacles.push(item);
-        };
+        }
+
         this.portal = new Portal(0, height / 2 + portal.height / 2, 0, this.material, portal);
         this.add(this.portal);
     }
@@ -70,11 +92,11 @@ export class Pedestal extends Model {
     update(deltaTime, playerPosition, handleEvent) {
         this.receptacles.forEach(receptacle => receptacle.update(deltaTime, playerPosition, handleEvent))
         this.active = this.receptacles.every(receptacle => receptacle.active)
-    
-        if(this.active) {
-            
+
+        if (this.active) {
+
             // se o portal ainda nao tiver ativo
-            if(!this.portal.active) {
+            if (!this.portal.active) {
                 handleEvent({
                     type: EVENTS.OPEN_GATE,
                     body: {}

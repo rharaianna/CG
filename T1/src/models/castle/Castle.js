@@ -269,7 +269,7 @@ export class Castle extends Model {
             5,
             pCfg.base_height*2,
             9,
-            materials.rotten_wood,
+            materials.blackRock,
             {
                 radius: pCfg.base_radius,
                 height: pCfg.base_height,

@@ -3,6 +3,8 @@ import { Model } from "../Model.js";
 import { KEYS_CONFIG } from "../../entity/key.config.js";
 import { Key } from "../../entity/Key.js";
 import { EVENTS } from "../../core/events.enum.js";
+import { Torch } from "./Torch.js";
+import { materials } from "../material.configs.js";
 
 export class Receptacle extends Model {
     constructor(scene, x, y, z, material, config = {}, key) {
@@ -21,16 +23,26 @@ export class Receptacle extends Model {
 
         this.worldPosition = new THREE.Vector3()
         this.add(this.mesh)
+
+        this.torches = [1].map(lado =>
+            Torch.addToSideFace(this.object, materials.rotten_wood_torch, {
+                faceX: lado * width / 2,
+                lado,
+                base: -height / 2,
+                altura: height/2,
+                size: 0.15,
+            })
+        );
     }
 
     update(deltaTime, playerPosition, handleEvent) {
-     
+
         this.object.getWorldPosition(this.worldPosition);
         const distance = playerPosition.distanceTo(this.worldPosition);
         const minDistance = 5
 
         // se nao estiver ativado 
-        if(!this.active && distance < minDistance) {
+        if (!this.active && distance < minDistance) {
 
             // chama evento pro game cuidar das chaves
             const consumed = handleEvent({
@@ -39,27 +51,27 @@ export class Receptacle extends Model {
                     key: this.key
                 }
             });
-            
+
             // nao marca se nao deu certo com a chave
-            if (!consumed) 
+            if (!consumed)
                 return;
 
             const position = this.worldPosition.clone()
             position.y += this.config.height
-            
+
             // para a chave ficar sobrevoando
             const floorY = this.y + this.config.height
 
-            this.keyEntity = new Key(this.scene, { 
-                key: this.key, 
-                position, 
-                collectible: false, 
-                radius: 0.35, 
+            this.keyEntity = new Key(this.scene, {
+                key: this.key,
+                position,
+                collectible: false,
+                radius: 0.35,
                 floatHeight: 0.9,
                 floorY,
-                floating: true, 
+                floating: true,
             })
-            
+
             const active = handleEvent({
                 type: EVENTS.SPAWN_KEY_ENTITY,
                 body: {
@@ -67,11 +79,11 @@ export class Receptacle extends Model {
                 }
             });
 
-            
+
             this.active = true;
         }
     }
-    
+
     restart(handleEvent) {
         this.active = false;
 

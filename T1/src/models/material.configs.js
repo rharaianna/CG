@@ -74,9 +74,21 @@ const logColor = loadTexture('../assets/textures/dark_rock_diff_1k.png', true)
 const logRough = loadTexture('../assets/textures/dark_rock_rough_1k.png')
 const logHeight = loadTexture('../assets/textures/dark_rock_disp_1k.png')
 
-const rustColor = loadTexture('../assets/textures/rusty_metal_04_diff_1k.png', true)
-const rustRough = loadTexture('../assets/textures/rusty_metal_04_rough_1k.png')
-const rustHeight = loadTexture('../assets/textures/rusty_metal_04_disp_1k.png')
+const rustYellowColor = loadTexture('../assets/textures/yellow_rust_diff.png', true)
+const rustYellowRough = loadTexture('../assets/textures/yellow_rust_rough.png')
+const rustYellowHeight = loadTexture('../assets/textures/yellow_rust_disp.png')
+
+const redFabricColor = loadTexture('../assets/textures/red_fabric_diff.png', true)
+const redFabricRough = loadTexture('../assets/textures/red_fabric_rough.png')
+const redFabricHeight = loadTexture('../assets/textures/red_fabric_disp.png')
+
+const greenMossColor = loadTexture('../assets/textures/green_moss_diff.png', true)
+const greenMossRough = loadTexture('../assets/textures/green_moss_rough.png')
+const greenMossHeight = loadTexture('../assets/textures/green_moss_disp.png')
+
+const blueMetalColor = loadTexture('../assets/textures/blue_metal_diff.png', true)
+const blueMetalRough = loadTexture('../assets/textures/blue_metal_rough.png')
+const blueMetalHeight = loadTexture('../assets/textures/blue_metal_disp.png')
 
 
 // ==========================================
@@ -119,21 +131,29 @@ export function createBlackRockMaterial(repeatX, repeatY) {
     return createTexturedMaterial(logColor, logRough, logHeight, repeatX, repeatY);
 }
 
-export function createRuskMaterial(repeatX, repeatY) {
-    return createTexturedMaterial(rustColor, rustRough, rustHeight, repeatX, repeatY);
+export function createRedMaterial(repeatX, repeatY) {
+    return createTexturedMaterial(redFabricColor, redFabricRough, redFabricHeight, repeatX, repeatY);
 }
 
-function createFaceMaterial(baseMaterial, repeatX, repeatY) {
+export function createYellowMaterial(repeatX, repeatY) {
+    return createTexturedMaterial(rustYellowColor, rustYellowRough, rustYellowHeight, repeatX, repeatY);
+}
+
+export function createGreenMaterial(repeatX, repeatY) {
+    return createTexturedMaterial(greenMossColor, greenMossRough, greenMossHeight, repeatX, repeatY);
+}
+
+export function createBlueMaterial(repeatX, repeatY) {
+    return createTexturedMaterial(blueMetalColor, blueMetalRough, blueMetalHeight, repeatX, repeatY);
+}
+
+function createFaceMaterial(baseMaterial, repeatX, repeatY, look = {}) {
+    const { brightness = 1, glow = 0, bumpScale, anisotropy } = look;
     const material = baseMaterial.clone();
 
     for (const property of [
-        "map",
-        "roughnessMap",
-        "bumpMap",
-        "normalMap",
-        "aoMap",
-        "metalnessMap",
-        "alphaMap",
+        "map", "roughnessMap", "bumpMap", "normalMap",
+        "aoMap", "metalnessMap", "alphaMap",
     ]) {
         const originalTexture = baseMaterial[property];
         if (!originalTexture) continue;
@@ -142,7 +162,24 @@ function createFaceMaterial(baseMaterial, repeatX, repeatY) {
         texture.wrapS = THREE.RepeatWrapping;
         texture.wrapT = THREE.RepeatWrapping;
         texture.repeat.set(repeatX, repeatY);
+
+        // nitidez em ângulo rasante (o Three limita ao máximo da GPU sozinho)
+        if (anisotropy) texture.anisotropy = anisotropy;
+
         material[property] = texture;
+    }
+
+    // clareia a cor (aceita valores acima de 1)
+    material.color.multiplyScalar(brightness);
+
+    // relevo mais suave
+    if (bumpScale !== undefined) material.bumpScale = bumpScale;
+
+    // brilho próprio usando a própria textura de cor
+    if (glow > 0 && material.map) {
+        material.emissive.set(0xffffff);
+        material.emissiveMap = material.map;
+        material.emissiveIntensity = glow;
     }
 
     return material;
@@ -167,6 +204,24 @@ export function createBoxFaceMaterials(material, width, height, depth, tileSize 
     ];
 };
 
+export function createBoxMixedMaterials(
+    materialLados, materialFrenteTras,
+    width, height, depth,
+    tileLados = 2, tileFrente = 2, look = {}
+) {
+    const L = { w: width / tileLados, h: height / tileLados, d: depth / tileLados };
+    const F = { w: width / tileFrente, h: height / tileFrente };
+
+    return [
+        createFaceMaterial(materialLados, L.d, L.h, look),
+        createFaceMaterial(materialLados, L.d, L.h, look),
+        createFaceMaterial(materialLados, L.w, L.d, look),
+        createFaceMaterial(materialLados, L.w, L.d, look),
+        createFaceMaterial(materialFrenteTras, F.w, F.h, look),
+        createFaceMaterial(materialFrenteTras, F.w, F.h, look),
+    ];
+}
+
 // ==========================================
 //  Lista de materiais prontos
 // ==========================================
@@ -182,16 +237,12 @@ export const materials = {
     castleSoilTrail: createSoilPathMaterial(0.5, 0.5),
     castleSoil: createSoilPathMaterial(0.2, 0.5),
     rotten_wood: createWoodMaterial(1, 1),
-    blackRock: createBlackRockMaterial(1, 1),
-
-    rust: new THREE.MeshStandardMaterial({
-        map: rustColor,
-        roughnessMap: rustRough,
-        bumpMap: rustHeight,
-        color: new THREE.Color().setRGB(1.35, 1.25, 1.12),
-        bumpScale: 0.04,
-        roughness: 1,
-    }),
+    blackRock: createBlackRockMaterial(2, 2),
+    redFabric: createRedMaterial(2, 2),
+    yellowRust: createYellowMaterial(1, 1),
+    greenMoss: createGreenMaterial(1, 1),
+    blueMetal: createBlueMaterial(1, 1),
+    rotten_wood_torch: createWoodMaterial(1, 1),
 
     rotten_wood_stairs: createWoodMaterial(1.8, 0.1),
     rotten_wood_secfloor: createWoodMaterial(8, 10),
@@ -244,4 +295,14 @@ export const materials = {
 ].forEach((t) => {
     t.center.set(0.5, 0.5);
     t.rotation = Math.PI / 2; // use -Math.PI / 2 para girar pro outro lado
+});
+
+// Gira a madeira da tocha para o veio ficar na vertical
+[
+    materials.rotten_wood_torch.map,
+    materials.rotten_wood_torch.roughnessMap,
+    materials.rotten_wood_torch.bumpMap,
+].forEach((t) => {
+    t.center.set(0.5, 0.5);
+    t.rotation = -Math.PI/2;   // se ficar de cabeça pra baixo/espelhado, use -Math.PI / 2
 });
