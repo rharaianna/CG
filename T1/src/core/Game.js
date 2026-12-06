@@ -25,6 +25,7 @@ import { BEHAVIOR } from '../entity/enemy.enums.js';
 
 import { texturesReady } from "../models/material.configs.js";
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { SkyEffects } from './SkyEffects.js';
 
 const STEPS_PER_FRAME = 3;
 const TIME_TO_SHOOT = 0.2;
@@ -97,6 +98,7 @@ export class Game {
         this.orbitHome = new THREE.Vector3();
         this.orbitCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
         this.orbitControls = new OrbitControls(this.orbitCamera, this.renderer.domElement);
+        this.skyEffects = new SkyEffects(this.scene);
 
         this.objects = new Objects3D(this.scene);
 
@@ -897,6 +899,7 @@ export class Game {
         if (!this.ready) return;
 
         this.state.isDay = isDay;
+        this.skyEffects.setDay(isDay);
         this.lighting();
         this.updateEnemiesDayState();
     }
@@ -916,6 +919,7 @@ export class Game {
         this.update();
 
         const cam = this.getActiveCamera();
+        this.skyEffects.update(cam, this.state.isDay);
         this.renderer.render(this.scene, cam);
         this.labelRenderer.render(this.scene, cam);
     }
