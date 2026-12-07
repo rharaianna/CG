@@ -457,7 +457,7 @@ export class Game {
             this.enemy2,
             this.enemy3,
             this.enemy4,
-            this.enemy5,
+            //this.enemy5,
         ];
 
         this.updateEnemiesDayState();
