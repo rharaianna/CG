@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { AREA_CONFIG } from './area.config.js';
 
-const TREE_AMOUNT = 250
-const TREE_HEIGHT = 9
-const MIN_SPACING = 7        // distância mínima entre árvores
+const TREE_AMOUNT = 40
+const TREE_HEIGHT = 15
+const MIN_SPACING = 40        // distância mínima entre árvores
 const MARGIN = 2.5           // folga das bordas e da estrada
 const TRUNK_RADIUS = 0.6
 const TRUNK_HEIGHT = 5

@@ -98,7 +98,7 @@ export class Portal extends Model {
             this.worldPosition
         );
 
-        if(distance < this.interactionDistance/2) {
+        if(distance < this.interactionDistance) {
             handleEvent({ type: EVENTS.END_GAME, body: {}})
         }
 
@@ -129,12 +129,12 @@ export class Portal extends Model {
             this.activeTime %= (2 * Math.PI) / velocity;
 
             
-            this.lights.forEach((light, index) => {
+            /* this.lights.forEach((light, index) => {
                 const angle = this.activeTime * velocity + index * (Math.PI / 2);
 
                 light.position.x = Math.sin(angle) * this.radius;
                 light.position.z = Math.cos(angle) * this.radius;
-            });
+            }); */
         }
     }
 
