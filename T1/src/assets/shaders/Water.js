@@ -31,8 +31,8 @@ class Water extends Mesh {
 
 		const scope = this;
 
-		const textureWidth = options.textureWidth !== undefined ? options.textureWidth : 512;
-		const textureHeight = options.textureHeight !== undefined ? options.textureHeight : 512;
+		const textureWidth = options.textureWidth !== undefined ? options.textureWidth : 128;
+		const textureHeight = options.textureHeight !== undefined ? options.textureHeight : 128;
 
 		const clipBias = options.clipBias !== undefined ? options.clipBias : 0.0;
 		const alpha = options.alpha !== undefined ? options.alpha : 1.0;
@@ -224,7 +224,11 @@ class Water extends Mesh {
 
 		scope.material = material;
 
+		let frameCount = 0;
 		scope.onBeforeRender = function ( renderer, scene, camera ) {
+
+			frameCount++;
+    		if (frameCount % 3 !== 0) return;
 
 			mirrorWorldPosition.setFromMatrixPosition( scope.matrixWorld );
 			cameraWorldPosition.setFromMatrixPosition( camera.matrixWorld );

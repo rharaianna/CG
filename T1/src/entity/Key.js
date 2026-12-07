@@ -39,7 +39,7 @@ export class Key extends Entity {
         this.alive = true;
         this.mesh.add(this.sphere);
         
-        this.light = new THREE.PointLight(this.color, 100, 5)
+        this.light = new THREE.PointLight(this.color, 15, 5)
         this.mesh.add(this.light)
     
         this.scene.add(this.mesh)

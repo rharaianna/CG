@@ -7,7 +7,7 @@ const FIRE_TEXTURE_PATH = new URL("../../../../assets/textures/fire.png", import
 const fireTex = new THREE.TextureLoader().load(FIRE_TEXTURE_PATH);
 const fireTimer = new THREE.Timer();
 
-const LIGHT_INTENSITY = 15;
+const LIGHT_INTENSITY = 5;
 
 export class Torch extends Model {
     static instances = [];
@@ -26,8 +26,8 @@ export class Torch extends Model {
         const hasteHeight = torchHeight / 2;
         const inclination = -Math.PI / 8;
 
-        const hasteGeometry = new THREE.CylinderGeometry(hasteRadius, hasteRadius, hasteHeight, 16);
-        const torchGeometry = new THREE.CylinderGeometry(topRadius, bottomRadius, torchHeight, 32);
+        const hasteGeometry = new THREE.CylinderGeometry(hasteRadius, hasteRadius, hasteHeight, 6);
+        const torchGeometry = new THREE.CylinderGeometry(topRadius, bottomRadius, torchHeight, 8);
 
         const torch = new THREE.Mesh(torchGeometry, this.material);
         const haste1 = new THREE.Mesh(hasteGeometry, this.material);
@@ -92,8 +92,8 @@ export class Torch extends Model {
     update(timer) {
         this.fire.update(timer);
 
-        const t = timer.getElapsed() + this.seed;
-        this.light.intensity = LIGHT_INTENSITY * (1 + 0.12 * Math.sin(t * 11) + 0.08 * Math.sin(t * 23));
+        //const t = timer.getElapsed() + this.seed;
+        //this.light.intensity = LIGHT_INTENSITY * (1 + 0.12 * Math.sin(t * 11) + 0.08 * Math.sin(t * 23));
     }
 
     static addToFace(parent, material, { x, base, faceZ, lado = 1, altura = 4, size = 0.4 }) {

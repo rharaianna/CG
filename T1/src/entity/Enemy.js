@@ -81,7 +81,7 @@ export class Enemy extends Entity {
         this.hitbox = new THREE.Box3()
         this.updateHitbox()
 
-        this.light = new THREE.PointLight(this.color, 100, 100)
+        this.light = new THREE.PointLight(this.color, 25, 15)
         this.mesh.add(this.light)
                     
         const hud = document.createElement('div');

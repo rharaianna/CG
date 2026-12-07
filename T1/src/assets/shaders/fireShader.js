@@ -15,8 +15,8 @@
  let FireShader = {
 
    defines: {
-       "ITERATIONS"    : "20",
-       "OCTIVES"       : "3"
+       "ITERATIONS"    : "10",
+       "OCTIVES"       : "2"
    },
 
    uniforms: {

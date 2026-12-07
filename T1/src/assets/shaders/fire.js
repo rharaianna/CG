@@ -42,7 +42,7 @@ export default class Fire extends THREE.Mesh {
       invModelMatrix.copy(this.matrixWorld).invert();
 
       if (time !== undefined) {
-         this.material.uniforms.time.value = time;
+         this.material.uniforms.time.value = time * 0.2;
       }
 
       this.material.uniforms.invModelMatrix.value = invModelMatrix;
