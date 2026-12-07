@@ -447,17 +447,11 @@ export class Game {
             enemiesConfig.WALKING_FIRST
         );
 
-        this.enemy5 = this.createEnemy(
-            this.world.castle.waterMovementArea,
-            enemiesConfig.WATER_ENEMY
-        );
-
         this.enemies = [
             this.enemy1,
             this.enemy2,
             this.enemy3,
             this.enemy4,
-            //this.enemy5,
         ];
 
         this.updateEnemiesDayState();
